@@ -70,7 +70,14 @@ textarea{min-height:90px;resize:vertical}
 label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
 .pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
 .pill.warn{background:#fef3c7;color:#92400e}
-.pill.bad{background:#fee4e2;color:#912018}
+.pill.ok{background:#d9f2e1;color:#14532d}
+.pill.bad{background:#fbdcd9;color:#7f1d1d}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand)}
+.score{font-size:46px;font-weight:800;line-height:1.05;color:var(--brand);margin:4px 0 10px}
+.resrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ansline{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px}
+.ansline.ok{background:#d9f2e1;color:#14532d;font-weight:700}
+.ansline.bad{background:#fbdcd9;color:#7f1d1d}
 .drop{
   border:2px dashed var(--line);border-radius:var(--r);padding:22px 14px;text-align:center;background:var(--card);
 }
@@ -643,21 +650,48 @@ ${sample}
 }
 
 /* ================= شاشة الامتحان ================= */
+const fmtClock = s => {
+  s = Math.max(0, Math.round(s));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + String(r).padStart(2, '0');
+};
+
 async function viewExam() {
   const ex = await idbGet('exams', route.id);
   if (!ex) { go('#/home'); return; }
-  let idx = 0, answered = {};
   const qs = ex.questions;
+  let idx = 0;
+  const answered = Object.assign({}, ex.answers || {});
+  const t0 = Date.now();
+  let tick = null, elapsed = 0;
+
+  function clock() {
+    elapsed = Math.round((Date.now() - t0) / 1000);
+    const el = $('#clock');
+    if (el) el.textContent = '⏱ ' + fmtClock(elapsed);
+  }
+  tick = setInterval(clock, 1000);
+
+  async function save() {
+    ex.answers = answered;
+    ex.score = Object.keys(answered).filter(k => qs[+k] && qs[+k].answer === answered[k]).length;
+    ex.seconds = elapsed;
+    try { await idbPut('exams', ex); } catch (e) {}
+  }
 
   function draw() {
     if (idx >= qs.length) return done();
     const q = qs[idx];
+    const picked = answered[idx] != null ? answered[idx] : null;
     $('#subtitle').textContent = 'امتحان: ' + ex.title.slice(0, 22);
-    const picked = answered[idx];
     app.innerHTML = `
     <div class="card">
-      <div class="qhead"><span>سؤال ${nf(idx + 1)} من ${nf(qs.length)}</span><span>صفحة ${esc(q.pages || '')}</span></div>
-      <div class="bar"><i style="width:${Math.round(((idx) / qs.length) * 100)}%"></i></div>
+      <div class="qhead">
+        <span>سؤال ${nf(idx + 1)} من ${nf(qs.length)}</span>
+        <span id="clock" class="clock">⏱ 0:00</span>
+        <span>صفحة ${esc(q.pages || '')}</span>
+      </div>
+      <div class="bar"><i style="width:${Math.round((idx / qs.length) * 100)}%"></i></div>
       <div class="qtext">${esc(q.q)}</div>
       <div id="opts">${q.options.map((o, i) => {
         const isRight = picked != null && i === q.answer;
@@ -676,34 +710,57 @@ async function viewExam() {
         <button class="btn ghost" id="quit">خروج</button>
       </div>
     </div>`;
+    clock();
     if (picked != null) {
       const ok = picked === q.answer;
-      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? '✅ صح' : '❌ غلط، الصح: ' + esc(q.options[q.answer])}${q.why ? '<br>' + esc(q.why) : ''}</div>`;
+      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">
+        <b>${ok ? '✅ إجابتك صح' : '❌ إجابتك غلط'}</b><br>
+        الإجابة الصح: <b>${esc(q.options[q.answer])}</b>
+        ${q.why ? '<br>' + esc(q.why) : ''}</div>`;
     }
-    $$('#opts .opt').forEach(b => b.onclick = () => { if (answered[idx] != null) return; answered[idx] = +b.dataset.i; save(); draw(); });
+    $$('#opts .opt').forEach(b => b.onclick = () => {
+      if (answered[idx] != null) return;
+      answered[idx] = +b.dataset.i; save(); draw();
+    });
     const nb = $('#next'); if (nb) nb.onclick = () => { idx++; draw(); };
-    $('#quit').onclick = () => go('#/book/' + ex.bookId);
+    $('#quit').onclick = () => { clearInterval(tick); go('#/book/' + ex.bookId); };
   }
-  async function save() { ex.answers = answered; ex.score = Object.entries(answered).filter(([i, a]) => qs[+i] && qs[+i].answer === a).length; await idbPut('exams', ex); }
+
   function done() {
-    const right = Object.entries(answered).filter(([i, a]) => qs[+i] && qs[+i].answer === a).length;
-    const pct = Math.round((right / qs.length) * 100);
-    const wrong = qs.map((q, i) => ({ q, i })).filter(x => answered[x.i] != null && answered[x.i] !== x.q.answer);
+    clearInterval(tick);
+    clock();
+    const total = qs.length;
+    const answeredCount = Object.keys(answered).length;
+    const right = Object.keys(answered).filter(k => qs[+k] && qs[+k].answer === answered[k]).length;
+    const wrong = answeredCount - right;
+    const skipped = total - answeredCount;
+    const pct = total ? Math.round((right / total) * 100) : 0;
+    const wrongList = qs.map((q, i) => ({ q, i })).filter(x => answered[x.i] != null && answered[x.i] !== x.q.answer);
+    save();
     app.innerHTML = `
     <div class="card center">
-      <div style="font-size:40px">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
-      <h2>${nf(right)} من ${nf(qs.length)} صح</h2>
-      <p class="muted">${pct}% · ${pct >= 80 ? 'مستوى ممتاز' : pct >= 50 ? 'كويس، محتاج مراجعة بسيطة' : 'راجع الأجزاء اللي غلطت فيها'}</p>
+      <div class="tiny muted">النتيجة</div>
+      <div class="score">${pct}%</div>
+      <div class="resrow">
+        <span class="pill ok">صح ${nf(right)}</span>
+        <span class="pill bad">غلط ${nf(wrong)}</span>
+        ${skipped > 0 ? `<span class="pill">متجاوبتش ${nf(skipped)}</span>` : ''}
+        <span class="pill">⏱ ${fmtClock(elapsed)}</span>
+      </div>
+      <p class="muted small" style="margin-top:10px">من ${nf(total)} سؤال · ${pct >= 80 ? 'مستوى ممتاز' : pct >= 50 ? 'كويس، محتاج مراجعة' : 'راجع الأجزاء اللي غلطت فيها'}</p>
       <div class="btns"><button class="btn" id="again">امتحان جديد</button><button class="btn ghost" id="back2">صفحة الكتاب</button></div>
     </div>
-    ${wrong.length ? `<h3 style="margin:14px 0 8px">اللي غلطت فيه</h3>` + wrong.map(x => `
-      <div class="card"><div class="small"><b>${esc(x.q.q)}</b></div>
-        <div class="muted small" style="margin-top:4px">الصح: ${esc(x.q.options[x.q.answer])}</div>
-        <div class="tiny muted" style="margin-top:4px">${esc(x.q.why || '')}</div></div>`).join('') : ''}`;
+    ${wrongList.length ? `<h3 style="margin:16px 0 8px">الأخطاء (${nf(wrongList.length)})</h3>` + wrongList.map(x => `
+      <div class="card">
+        <div class="small"><b>${esc(x.q.q)}</b></div>
+        <div class="ansline bad">إجابتك: ${esc(x.q.options[answered[x.i]] ?? '')} ❌</div>
+        <div class="ansline ok">الصح: ${esc(x.q.options[x.q.answer])} ✅</div>
+        ${x.q.why ? `<div class="tiny muted" style="margin-top:4px">${esc(x.q.why)}</div>` : ''}
+      </div>`).join('') : `<div class="note">مفيش أخطاء، كله صح.</div>`}`;
     $('#again').onclick = async () => { await idbDel('exams', ex.id); go('#/book/' + ex.bookId); };
     $('#back2').onclick = () => go('#/book/' + ex.bookId);
-    save();
   }
+
   draw();
 }
 /* ================= إنجليزي من الصفر ================= */
