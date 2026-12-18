@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مذاكرة — كتابك يبقى امتحان</title>
+<meta name="theme-color" content="#0e6b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#17201d; --muted:#5f6b66; --line:#e2ded4;
+  --brand:#0e6b57; --brand-soft:#e6f2ee; --accent:#d97706; --danger:#b42318; --ok:#15803d;
+  --r:16px; --shadow:0 1px 2px rgba(20,30,25,.06),0 6px 18px rgba(20,30,25,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#111614;--card:#18201d;--ink:#eef3f0;--muted:#9aa8a2;--line:#2a3532;--brand:#3fbf9c;--brand-soft:#12312a;--shadow:none}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.6;padding-bottom:84px;
+}
+h1,h2,h3{margin:0 0 8px;line-height:1.35}
+h1{font-size:22px}
+h2{font-size:19px}
+h3{font-size:16px}
+p{margin:0 0 10px}
+a{color:var(--brand)}
+bdi{unicode-bidi:isolate}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header.top{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:10px 0 8px;
+}
+header.top .wrap{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700}
+header.top h1{font-size:17px;margin:0}
+header.top .sub{font-size:12px;color:var(--muted);margin:0}
+.back{margin-inline-start:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px;color:var(--ink);font-family:inherit}
+main{padding-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:13px}
+.tiny{font-size:12px}
+button{font-family:inherit;font-size:15px;cursor:pointer}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--brand);color:#fff;border:0;border-radius:12px;
+  padding:13px 16px;font-weight:600;width:100%;
+}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.soft{background:var(--brand-soft);color:var(--brand);border:1px solid transparent;font-weight:600}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto;border-radius:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{width:auto;flex:1 1 auto}
+input[type=text],input[type=password],select,textarea{
+  width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:12px;padding:12px;
+}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+.pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.pill.warn{background:#fef3c7;color:#92400e}
+.pill.bad{background:#fee4e2;color:#912018}
+.drop{
+  border:2px dashed var(--line);border-radius:var(--r);padding:22px 14px;text-align:center;background:var(--card);
+}
+.drop.on{border-color:var(--brand);background:var(--brand-soft)}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.bar > i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{
+  display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:12px;
+}
+.item .ic{width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:18px;flex:none}
+.item .t{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item button{background:none;border:0;color:var(--muted);font-size:20px;padding:4px 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+.tile .ic{font-size:26px;display:block;margin-bottom:6px}
+.tile .t{font-weight:600;font-size:14px}
+.tile.soon{opacity:.55}
+.qhead{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.qtext{font-size:18px;font-weight:600;line-height:1.5;margin:6px 0 14px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:8px;
+  color:var(--ink);font-size:15px;line-height:1.5;
+}
+.opt .k{width:24px;height:24px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;font-weight:700}
+.opt.right{border-color:var(--ok);background:#eaf7ee}
+.opt.wrong{border-color:var(--danger);background:#fdeceb}
+.opt.pick{border-color:var(--brand)}
+.opt:disabled{opacity:1;cursor:default}
+.fb{border-radius:12px;padding:12px;margin:6px 0 12px;font-size:14px;line-height:1.6}
+.fb.ok{background:#eaf7ee;border:1px solid #b7e2c4}
+.fb.bad{background:#fdeceb;border:1px solid #f5c2c0}
+.dcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
+.dcard .h{font-weight:700;margin-bottom:4px}
+.links{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.links a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--brand)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.lesson .en{font-size:18px;font-weight:700;direction:ltr;text-align:left}
+.lesson .say{font-size:13px;color:var(--muted)}
+.lesson .ar{font-size:14px}
+.spk{margin-inline-start:auto;background:var(--brand-soft);border:0;color:var(--brand);border-radius:10px;width:40px;height:40px;font-size:17px;flex:none}
+nav.tabs{
+  position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav.tabs .wrap{display:flex;padding:6px 4px}
+nav.tabs a{
+  flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:11px;padding:6px 2px;border-radius:10px;
+}
+nav.tabs a .i{display:block;font-size:19px;line-height:1.2}
+nav.tabs a.on{color:var(--brand);background:var(--brand-soft);font-weight:700}
+.note{background:var(--brand-soft);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink);margin:10px 0}
+.note.warn{background:#fef3c7}
+.note.bad{background:#fee4e2}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.center{text-align:center}
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{
+  position:fixed;inset-inline:14px;bottom:96px;z-index:60;background:#17201d;color:#fff;border-radius:12px;
+  padding:12px 14px;font-size:14px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;
+}
+.toast.on{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">م</div>
+  <div class="grow"><h1>مذاكرة</h1><p class="sub" id="subtitle">كتابك يبقى امتحان</p></div>
+  <button class="back" id="btnBack" style="display:none">رجوع</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<nav class="tabs"><div class="wrap">
+  <a href="#/home" data-tab="home"><span class="i">📚</span>كتابي</a>
+  <a href="#/english" data-tab="english"><span class="i">🔤</span>إنجليزي</a>
+  <a href="#/programs" data-tab="programs"><span class="i">🧩</span>أقسام</a>
+  <a href="#/settings" data-tab="settings"><span class="i">⚙️</span>إعدادات</a>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script type="module">
+/* ================= مساعدات ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nf = n => new Intl.NumberFormat('ar-EG').format(n || 0);
+const app = $('#app');
+
+let toastT;
+function toast(msg, ms = 3200) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
+}
+function loading(msg) {
+  app.innerHTML = `<div class="card center"><p style="margin:16px 0">${esc(msg)}</p>
+  <div class="bar"><i style="width:40%;animation:sp 1.4s linear infinite"></i></div></div>`;
+}
+function errBox(e, retry) {
+  const msg = esc(e && e.message ? e.message : 'حصل خطأ غير متوقع');
+  return `<div class="note bad">${msg}</div>${retry ? `<button class="btn" id="retryBtn">جرب تاني</button>` : ''}`;
+}
+
+/* ================= الإعدادات ================= */
+const DEFS = { key: '', model: '', maxPages: 220, maxChars: 350000 };
+let S = Object.assign({}, DEFS, JSON.parse(localStorage.getItem('mz_settings') || '{}'));
+function saveS() { localStorage.setItem('mz_settings', JSON.stringify(S)); }
+
+/* ================= التخزين ================= */
+let _db = null;
+function db() {
+  return new Promise((res, rej) => {
+    if (_db) return res(_db);
+    const r = indexedDB.open('mzakra', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('books')) d.createObjectStore('books', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('exams')) d.createObjectStore('exams', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+    };
+    r.onsuccess = () => { _db = r.result; res(_db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(store, val) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, 'readwrite'); t.objectStore(store).put(val);
+    t.oncomplete = () => res(val); t.onerror = () => rej(t.error);
+  });
+}
+async function idbGet(store, key) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, 'readonly'); const q = t.objectStore(store).get(key);
+    q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+  });
+}
+async function idbAll(store) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, 'readonly'); const q = t.objectStore(store).getAll();
+    q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+  });
+}
+async function idbDel(store, key) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, 'readwrite'); t.objectStore(store).delete(key);
+    t.oncomplete = () => res(true); t.onerror = () => rej(t.error);
+  });
+}
+
+/* ================= Gemini ================= */
+const GEM = 'https://generativelanguage.googleapis.com/v1beta';
+class GErr extends Error {
+  constructor(msg, code, retry) { super(msg); this.code = code || 0; this.retry = !!retry; }
+}
+async function gcall(path, opts = {}) {
+  if (!S.key) throw new GErr('محتاج تحط مفتاح Gemini الأول من الإعدادات', 0, false);
+  const url = GEM + '/' + path + (path.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(S.key);
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 150000);
+  let r;
+  try { r = await fetch(url, Object.assign({ signal: ctrl.signal }, opts)); }
+  catch (e) { clearTimeout(to); throw new GErr('مفيش اتصال بالنت، جرب تاني', 0, true); }
+  clearTimeout(to);
+  const txt = await r.text();
+  let j = null; try { j = JSON.parse(txt); } catch (e) {}
+  if (!r.ok) {
+    const m = (j && j.error && j.error.message) || txt.slice(0, 200);
+    if (r.status === 429) throw new GErr('وصلنا لحد الاستخدام المسموح في الدقيقة. استنى دقيقة وجرب تاني.', 429, true);
+    if (r.status === 400 && /api key/i.test(m)) throw new GErr('المفتاح غلط أو مش مفعّل. راجع المفتاح في الإعدادات.', 400, false);
+    if (r.status === 403) throw new GErr('المفتاح مش مسموح له بالطلب ده. راجع المفتاح.', 403, false);
+    if (r.status === 404) throw new GErr('الموديل ده مش متاح للمفتاح بتاعك. اختار موديل تاني من الإعدادات.', 404, false);
+    throw new GErr('Gemini رجع خطأ (' + r.status + '): ' + m.slice(0, 150), r.status, r.status >= 500);
+  }
+  return j;
+}
+let MODELS = [];
+async function loadModels() {
+  const j = await gcall('models?pageSize=200');
+  MODELS = (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace('models/', ''))
+    .filter(n => !/tts|image|embedding|aqa/i.test(n));
+  return MODELS;
+}
+function pickModel() {
+  if (S.model) return S.model;
+  const pref = ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  for (const p of pref) if (MODELS.includes(p)) return p;
+  return MODELS.find(m => /flash/.test(m) && !/lite/.test(m)) || MODELS.find(m => /flash/.test(m)) || MODELS[0] || 'gemini-flash-latest';
+}
+let lastCall = 0;
+async function gen(prompt, o = {}) {
+  const model = pickModel();
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: o.temp ?? 0.6, maxOutputTokens: o.maxTokens || 4096 }
+  };
+  if (o.schema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = o.schema; }
+  const retries = o.retries ?? 2;
+  for (let a = 0; a <= retries; a++) {
+    const wait = Math.max(0, 4500 - (Date.now() - lastCall)); if (wait) await sleep(wait);
+    try {
+      const j = await gcall('models/' + model + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      lastCall = Date.now();
+      const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      const text = parts.map(p => p.text || '').join('').trim();
+      if (!text) {
+        const fr = j.candidates && j.candidates[0] && j.candidates[0].finishReason;
+        if (fr === 'MAX_TOKENS') throw new GErr('الرد طلع أطول من المسموح. قلل عدد الأسئلة وجرب تاني.', 0, false);
+        throw new GErr('Gemini رجع رد فاضي، جرب تاني.', 0, true);
+      }
+      return text;
+    } catch (e) {
+      lastCall = Date.now();
+      if (a === retries || !e.retry) throw e;
+      await sleep(3500 * (a + 1));
+    }
+  }
+}
+function parseJSON(t) {
+  let s = String(t).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  try { return JSON.parse(s); } catch (e) {}
+  const a = s.indexOf('['), b = s.lastIndexOf(']');
+  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {} }
+  const c = s.indexOf('{'), d = s.lastIndexOf('}');
+  if (c >= 0 && d > c) { try { return JSON.parse(s.slice(c, d + 1)); } catch (e) {} }
+  throw new GErr('مش قادر أقرا رد Gemini، جرب تاني.', 0, true);
+}
+
+/* ================= قارئ PDF ================= */
+const PDF_BASES = ['./vendor/', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/', 'https://unpkg.com/pdfjs-dist@4.10.38/build/'];
+let _pdf = null;
+async function pdfjs() {
+  if (_pdf) return _pdf;
+  for (const b of PDF_BASES) {
+    try {
+      const mod = await import(b + 'pdf.min.mjs');
+      if (b.startsWith('./')) {
+        mod.GlobalWorkerOptions.workerSrc = b + 'pdf.worker.min.mjs';
+      } else {
+        const src = await (await fetch(b + 'pdf.worker.min.mjs')).text();
+        mod.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      }
+      _pdf = mod; return mod;
+    } catch (e) { console.warn('pdfjs base failed', b, e); }
+  }
+  throw new GErr('مش قادر أحمّل قارئ PDF. اتأكد من النت وجرب تاني.', 0, true);
+}
+const norm = s => String(s)
+  .replace(/[\u00AD\u200B-\u200F\u202A-\u202E]/g, '')
+  .replace(/\u0640/g, '')
+  .normalize('NFKC')
+  .replace(/[ \t\u00A0]+/g, ' ')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+
+async function extractPdf(file, onp) {
+  const lib = await pdfjs();
+  const buf = await file.arrayBuffer();
+  const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  const total = doc.numPages;
+  const cap = Math.min(total, S.maxPages || 220);
+  const maxChars = S.maxChars || 350000;
+  const out = []; let chars = 0, thin = 0;
+  for (let p = 1; p <= cap; p++) {
+    const page = await doc.getPage(p);
+    const tc = await page.getTextContent();
+    const parts = [];
+    for (const it of tc.items) { parts.push(it.str); if (it.hasEOL) parts.push('\n'); }
+    const t = norm(parts.join(' '));
+    if (t.length < 50) thin++;
+    out.push('[[ص' + p + ']]\n' + t);
+    chars += t.length;
+    try { page.cleanup(); } catch (e) {}
+    if (onp) onp(p, cap, chars);
+    if (chars > maxChars) break;
+  }
+  try { doc.destroy(); } catch (e) {}
+  return { text: out.join('\n\n'), pages: out.length, totalPages: total, chars, thin };
+}
+async function extractTxt(file) {
+  const buf = await file.arrayBuffer();
+  let t = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+  const bad = (t.match(/\uFFFD/g) || []).length;
+  if (bad > 20) { try { t = new TextDecoder('windows-1256').decode(buf); } catch (e) {} }
+  t = norm(t);
+  return { text: t, pages: 1, totalPages: 1, chars: t.length, thin: 0 };
+}
+function chunkBook(text, size = 7000) {
+  const paras = text.split(/\n\n+/);
+  const chunks = []; let cur = '';
+  for (const p of paras) {
+    if ((cur + p).length > size && cur) { chunks.push(cur); cur = p; }
+    else cur += (cur ? '\n\n' : '') + p;
+  }
+  if (cur.trim()) chunks.push(cur);
+  return chunks.map((c, i) => ({ i, text: c }));
+}
+/* ================= الراوتر ================= */
+const TABS = { home: 1, english: 1, programs: 1, settings: 1 };
+let route = { name: 'home', id: null };
+function go(h) { location.hash = h; }
+window.addEventListener('hashchange', () => render());
+$('#btnBack').onclick = () => history.length > 1 ? history.back() : go('#/home');
+
+function render() {
+  const raw = (location.hash || '#/home').replace(/^#\/?/, '');
+  const [name, id] = raw.split('/');
+  route = { name: name || 'home', id: id || null };
+  $$('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === route.name));
+  $('#btnBack').style.display = TABS[route.name] ? 'none' : '';
+  window.scrollTo(0, 0);
+  const map = { home: viewHome, book: viewBook, exam: viewExam, english: viewEnglish, programs: viewPrograms, settings: viewSettings, custom: viewCustom };
+  (map[route.name] || viewHome)();
+}
+
+/* ================= كتابي ================= */
+async function viewHome() {
+  $('#subtitle').textContent = 'كتابك يبقى امتحان';
+  app.innerHTML = `
+  <div class="card">
+    <h2>ارفع كتابك</h2>
+    <p class="muted small">PDF أو TXT. التطبيق يقرا الكتاب على تليفونك، بعدين جيمناي يطلعلك منه امتحان وأصعب النقاط اللي بتوقف الطلبة.</p>
+    <div class="drop" id="drop">
+      <div style="font-size:26px">📄</div>
+      <div style="margin:6px 0 10px">اسحب الملف هنا أو اختار من التليفون</div>
+      <button class="btn" id="pickBtn">اختار ملف الكتاب</button>
+      <input type="file" id="fileInput" accept=".pdf,.txt,application/pdf,text/plain" class="sr">
+    </div>
+    <div id="prog" style="display:none">
+      <div class="bar"><i id="barI"></i></div>
+      <div class="muted small" id="progTxt"></div>
+    </div>
+    ${S.key ? '' : `<div class="note warn">لسه محطتش مفتاح جيمناي. الامتحان وصعوبات المادة محتاجينه. <a href="#/settings">حطه من الإعدادات</a>.</div>`}
+  </div>
+  <h3 style="margin:16px 0 8px">كتبي</h3>
+  <div class="list" id="bookList"><div class="muted small">بجيب كتبك...</div></div>
+  <div class="note">كل حاجة بتتحفظ على تليفونك بس. مفيش سيرفر ومفيش حساب، ومفتاحك مش بيطلع من الجهاز.</div>`;
+
+  const inp = $('#fileInput');
+  $('#pickBtn').onclick = () => inp.click();
+  inp.onchange = () => inp.files[0] && handleFile(inp.files[0]);
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('on'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+
+  try {
+    const books = (await idbAll('books')).sort((a, b) => b.createdAt - a.createdAt);
+    const el = $('#bookList');
+    if (!books.length) { el.innerHTML = `<div class="card flat muted small">لسه مفيش كتب. ابدأ برفع كتاب فوق.</div>`; return; }
+    el.innerHTML = books.map(b => `
+      <div class="item" data-id="${b.id}">
+        <div class="ic">📕</div>
+        <div class="grow" style="cursor:pointer" data-open="${b.id}">
+          <div class="t">${esc(b.title)}</div>
+          <div class="muted tiny">${nf(b.pages)} صفحة · ${nf(Math.round(b.chars / 1000))} ألف حرف</div>
+        </div>
+        <button data-del="${b.id}" title="حذف">🗑</button>
+      </div>`).join('');
+    $$('[data-open]').forEach(x => x.onclick = () => go('#/book/' + x.dataset.open));
+    $$('[data-del]').forEach(x => x.onclick = async () => {
+      if (!confirm('تحذف الكتاب ده؟')) return;
+      await idbDel('books', x.dataset.del); toast('اتحذف'); viewHome();
+    });
+  } catch (e) { $('#bookList').innerHTML = errBox(e); }
+}
+
+async function handleFile(file) {
+  const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+  if (file.size > 40 * 1024 * 1024) { toast('الملف كبير أوي، الحد 40 ميجا'); return; }
+  $('#prog').style.display = 'block';
+  const bar = $('#barI'), txt = $('#progTxt');
+  const t0 = Date.now();
+  try {
+    let r;
+    if (isPdf) {
+      txt.textContent = 'بجهز قارئ PDF...';
+      bar.style.width = '4%';
+      r = await extractPdf(file, (p, cap, chars) => {
+        bar.style.width = Math.min(95, 5 + (p / cap) * 90) + '%';
+        txt.textContent = `بقرا صفحة ${nf(p)} من ${nf(cap)} · ${nf(chars)} حرف`;
+      });
+    } else {
+      bar.style.width = '30%'; txt.textContent = 'بقرا الملف...';
+      r = await extractTxt(file);
+      bar.style.width = '95%';
+    }
+    if (!r.text || r.text.length < 200) {
+      throw new Error('مفيش نص مقروء في الملف. لو الكتاب صورة (سكانر) محتاج نسخة PDF فيها نص، أو حوّله TXT.');
+    }
+    bar.style.width = '100%';
+    const thinShare = r.thin && r.pages ? r.thin / r.pages : 0;
+    const book = {
+      id: uid(), title: file.name.replace(/\.(pdf|txt)$/i, '').slice(0, 90),
+      text: r.text, chars: r.chars, pages: r.pages, totalPages: r.totalPages || r.pages,
+      scanned: thinShare > 0.4, createdAt: Date.now(), secs: Math.round((Date.now() - t0) / 1000)
+    };
+    await idbPut('books', book);
+    txt.textContent = `خلصت: ${nf(book.pages)} صفحة، ${nf(book.chars)} حرف، في ${nf(book.secs)} ثانية`;
+    setTimeout(() => go('#/book/' + book.id), 700);
+  } catch (e) {
+    $('#prog').style.display = 'none';
+    app.insertAdjacentHTML('afterbegin', errBox(e));
+  }
+}
+
+/* ================= صفحة الكتاب ================= */
+async function viewBook() {
+  const b = await idbGet('books', route.id);
+  if (!b) { go('#/home'); return; }
+  $('#subtitle').textContent = b.title.slice(0, 30);
+  const exams = (await idbAll('exams')).filter(e => e.bookId === b.id).sort((a, b) => b.createdAt - a.createdAt);
+  app.innerHTML = `
+  <div class="card">
+    <div class="row between"><h2 class="grow">${esc(b.title)}</h2><span class="pill">${nf(b.pages)} صفحة</span></div>
+    <p class="muted small">${nf(b.chars)} حرف مقروء${b.totalPages > b.pages ? ` · الكتاب ${nf(b.totalPages)} صفحة وقفنا عند ${nf(b.pages)}` : ''}</p>
+    ${b.scanned ? `<div class="note warn">الكتاب فيه صفحات كتير من غير نص (صور سكانر). الأسئلة هتطلع من الصفحات اللي فيها نص بس.</div>` : ''}
+    <label class="f">عدد أسئلة الامتحان</label>
+    <div class="btns" id="cntRow">
+      ${[8, 12, 20].map((n, i) => `<button class="btn ${i === 1 ? '' : 'ghost'}" data-n="${n}">${n} سؤال</button>`).join('')}
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="mkExam">اعمل امتحان</button>
+      <button class="btn soft" id="mkDiff">صعوبات المادة</button>
+    </div>
+    <div id="work" style="margin-top:12px"></div>
+  </div>
+  <h3 style="margin:14px 0 8px">امتحاناتي من الكتاب ده</h3>
+  <div class="list" id="examList">${exams.length ? exams.map(e => `
+    <div class="item" data-ex="${e.id}" style="cursor:pointer">
+      <div class="ic">📝</div>
+      <div class="grow"><div class="t">${nf(e.questions.length)} سؤال · ${e.score != null ? 'نتيجتك ' + nf(e.score) + '/' + nf(e.questions.length) : 'لسه مفتوح'}</div>
+      <div class="muted tiny">${new Date(e.createdAt).toLocaleDateString('ar-EG')}</div></div>
+      <button data-delex="${e.id}">🗑</button>
+    </div>`).join('') : `<div class="card flat muted small">لسه مفيش امتحانات.</div>`}</div>`;
+
+  let count = 12;
+  $$('#cntRow .btn').forEach(btn => btn.onclick = () => {
+    count = +btn.dataset.n;
+    $$('#cntRow .btn').forEach(x => { x.className = 'btn ' + (x === btn ? '' : 'ghost'); });
+  });
+  $('#mkExam').onclick = () => makeExam(b, count);
+  $('#mkDiff').onclick = () => makeDiffs(b);
+  $$('[data-ex]').forEach(x => x.onclick = () => go('#/exam/' + x.dataset.ex));
+  $$('[data-delex]').forEach(x => x.onclick = async (e) => { e.stopPropagation(); await idbDel('exams', x.dataset.delex); viewBook(); });
+}
+
+/* ================= الامتحان ================= */
+const QSCHEMA = {
+  type: 'ARRAY', items: {
+    type: 'OBJECT', properties: {
+      q: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } },
+      answer: { type: 'INTEGER' }, why: { type: 'STRING' }
+    }, required: ['q', 'options', 'answer', 'why']
+  }
+};
+const QPROMPT = (title, from, to, k) => `انت مدرس خبير في المادة دي وبتحضّر أسئلة لطلبة.
+الكتاب: «${title}»
+الجزء ده من الكتاب (حوالي صفحات ${from} إلى ${to}):
+"""
+{CHUNK}
+"""
+اكتب ${k} أسئلة اختيار من متعدد بالعربي الواضح (عربي فصيح بسيط، مش فصحى متقعرة).
+الشروط: كل سؤال ليه 4 اختيارات وإجابة صحيحة واحدة بس، والأسئلة تقيس الفهم والتطبيق مش الحفظ الحرفي،
+وكل سؤال يكون جوابه موجود فعلًا في النص اللي فوق. الشرح (why) جملة أو جملتين يقول ليه الإجابة صح.
+لو النص مش كفاية لـ${k} أسئلة اكتب اللي تقدر عليه. رجّع JSON بس.`;
+
+function setWork(html) { const w = $('#work'); if (w) w.innerHTML = html; }
+
+async function makeExam(b, count) {
+  if (!S.key) { setWork(`<div class="note bad">محتاج مفتاح جيمناي. <a href="#/settings">حطه من الإعدادات</a>.</div>`); return; }
+  const chunks = chunkBook(b.text);
+  const MAXCALLS = 8;
+  let picks = chunks;
+  if (chunks.length > MAXCALLS) {
+    picks = [];
+    const step = (chunks.length - 1) / (MAXCALLS - 1);
+    for (let i = 0; i < MAXCALLS; i++) picks.push(chunks[Math.round(i * step)]);
+  }
+  const per = Math.max(2, Math.ceil(count / picks.length));
+  setWork(`<div class="bar"><i id="wbar" style="width:4%"></i></div><div class="muted small" id="wtxt">بجهز الأسئلة...</div>`);
+  const qs = []; const failed = [];
+  for (let i = 0; i < picks.length; i++) {
+    const c = picks[i];
+    const from = Math.max(1, Math.round((c.i / chunks.length) * b.pages));
+    const to = Math.max(from, Math.round(((c.i + 1) / chunks.length) * b.pages));
+    $('#wbar').style.width = Math.round(5 + (i / picks.length) * 90) + '%';
+    $('#wtxt').textContent = `بكتب الأسئلة من الجزء ${nf(i + 1)} من ${nf(picks.length)} (صفحات ${nf(from)}-${nf(to)})`;
+    try {
+      const txt = await gen(QPROMPT(b.title, from, to, per).replace('{CHUNK}', c.text), { schema: QSCHEMA, temp: 0.75, maxTokens: 2600 });
+      const arr = parseJSON(txt);
+      (Array.isArray(arr) ? arr : []).forEach(q => {
+        if (!q || !q.q || !Array.isArray(q.options) || q.options.length < 2) return;
+        const ans = Number(q.answer);
+        if (!(ans >= 0 && ans < q.options.length)) return;
+        qs.push({ q: String(q.q), options: q.options.slice(0, 4).map(String), answer: ans, why: String(q.why || ''), pages: from + '-' + to });
+      });
+    } catch (e) { failed.push(i + 1); }
+  }
+  if (!qs.length) { setWork(errBox(new Error('معرفتش أطلع أسئلة من الكتاب ده. جرب كتاب تاني أو قلل عدد الأسئلة.'))); return; }
+  const seen = new Set(); const uniq = [];
+  for (const q of qs) { const k = q.q.replace(/\s+/g, '').slice(0, 60); if (seen.has(k)) continue; seen.add(k); uniq.push(q); }
+  for (let i = uniq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[uniq[i], uniq[j]] = [uniq[j], uniq[i]]; }
+  const exam = { id: uid(), bookId: b.id, title: b.title, questions: uniq.slice(0, count), createdAt: Date.now(), score: null, answers: {} };
+  await idbPut('exams', exam);
+  setWork(`<div class="note">جهزت ${nf(exam.questions.length)} سؤال${failed.length ? ` (الجزء ${failed.join('، ')} مطلعش أسئلة، ممكن نعيده بعدين)` : ''}.</div>`);
+  go('#/exam/' + exam.id);
+}
+
+async function makeDiffs(b) {
+  if (!S.key) { setWork(`<div class="note bad">محتاج مفتاح جيمناي. <a href="#/settings">حطه من الإعدادات</a>.</div>`); return; }
+  setWork(`<div class="muted small">بحلل المادة والصعوبات اللي بتوقف الطلبة...</div>`);
+  const sample = b.text.slice(0, 18000);
+  const p = `انت مدرس خبير في المادة دي في مصر.
+الكتاب: «${b.title}»
+مقتطف من الكتاب:
+"""
+${sample}
+"""
+اكتب أهم 8 صعوبات بيواجهها الطلبة في المادة دي (مشاكل فهم، مفاهيم بتتلخبط، أخطاء متكررة في الامتحان).
+اعتمد على معرفتك بالمناهج المصرية وبطبيعة المادة. لكل صعوبة: عنوان قصير، ليه الطلبة بتتلخبط فيها، ونصيحة عملية.
+مهم: دي تقديرات من معرفة الموديل مش بحث لايف على النت. رجّع JSON بس بالشكل ده: [{title, why, tip}]`;
+  try {
+    const txt = await gen(p, { schema: { type: 'ARRAY', items: { type: 'OBJECT', properties: { title: { type: 'STRING' }, why: { type: 'STRING' }, tip: { type: 'STRING' } }, required: ['title', 'why', 'tip'] } }, temp: 0.6, maxTokens: 2500 });
+    const arr = parseJSON(txt);
+    const list = (Array.isArray(arr) ? arr : []).slice(0, 8);
+    setWork(`<div class="note">دي تقديرات جيمناي من معرفته بالمادة، مش بحث لايف. تحت كل نقطة لينكات تفتحلك بحث جوجل ويوتيوب بنفسك.</div>` +
+      list.map(d => `<div class="dcard"><div class="h">${esc(d.title)}</div>
+        <div class="small">${esc(d.why)}</div>
+        <div class="small" style="margin-top:6px"><b>نصيحة:</b> ${esc(d.tip)}</div>
+        <div class="links">
+          <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(d.title + ' ' + b.title + ' صعوبات الطلبة')}">بحث جوجل</a>
+          <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('شرح ' + d.title + ' ' + b.title)}">فيديوهات يوتيوب</a>
+        </div></div>`).join(''));
+  } catch (e) { setWork(errBox(e)); }
+}
+
+/* ================= شاشة الامتحان ================= */
+async function viewExam() {
+  const ex = await idbGet('exams', route.id);
+  if (!ex) { go('#/home'); return; }
+  let idx = 0, answered = {};
+  const qs = ex.questions;
+
+  function draw() {
+    if (idx >= qs.length) return done();
+    const q = qs[idx];
+    $('#subtitle').textContent = 'امتحان: ' + ex.title.slice(0, 22);
+    const picked = answered[idx];
+    app.innerHTML = `
+    <div class="card">
+      <div class="qhead"><span>سؤال ${nf(idx + 1)} من ${nf(qs.length)}</span><span>صفحة ${esc(q.pages || '')}</span></div>
+      <div class="bar"><i style="width:${Math.round(((idx) / qs.length) * 100)}%"></i></div>
+      <div class="qtext">${esc(q.q)}</div>
+      <div id="opts">${q.options.map((o, i) => `
+        <button class="opt ${picked != null && i === q.answer ? 'right' : ''} ${picked != null && picked === i && i !== q.answer ? 'wrong' : ''}"
+          data-i="${i}" ${picked != null ? 'disabled' : ''}>
+          <span class="k">${'أبجد'[i] || i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="fb"></div>
+      <div class="btns" style="margin-top:6px">
+        ${picked != null ? `<button class="btn" id="next">${idx + 1 < qs.length ? 'السؤال اللي بعده' : 'شوف النتيجة'}</button>` : ''}
+        <button class="btn ghost" id="quit">خروج</button>
+      </div>
+    </div>`;
+    if (picked != null) {
+      const ok = picked === q.answer;
+      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? '✅ صح' : '❌ غلط، الصح: ' + esc(q.options[q.answer])}${q.why ? '<br>' + esc(q.why) : ''}</div>`;
+    }
+    $$('#opts .opt').forEach(b => b.onclick = () => { if (answered[idx] != null) return; answered[idx] = +b.dataset.i; save(); draw(); });
+    const nb = $('#next'); if (nb) nb.onclick = () => { idx++; draw(); };
+    $('#quit').onclick = () => go('#/book/' + ex.bookId);
+  }
+  async function save() { ex.answers = answered; ex.score = Object.entries(answered).filter(([i, a]) => qs[+i] && qs[+i].answer === a).length; await idbPut('exams', ex); }
+  function done() {
+    const right = Object.entries(answered).filter(([i, a]) => qs[+i] && qs[+i].answer === a).length;
+    const pct = Math.round((right / qs.length) * 100);
+    const wrong = qs.map((q, i) => ({ q, i })).filter(x => answered[x.i] != null && answered[x.i] !== x.q.answer);
+    app.innerHTML = `
+    <div class="card center">
+      <div style="font-size:40px">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
+      <h2>${nf(right)} من ${nf(qs.length)} صح</h2>
+      <p class="muted">${pct}% · ${pct >= 80 ? 'مستوى ممتاز' : pct >= 50 ? 'كويس، محتاج مراجعة بسيطة' : 'راجع الأجزاء اللي غلطت فيها'}</p>
+      <div class="btns"><button class="btn" id="again">امتحان جديد</button><button class="btn ghost" id="back2">صفحة الكتاب</button></div>
+    </div>
+    ${wrong.length ? `<h3 style="margin:14px 0 8px">اللي غلطت فيه</h3>` + wrong.map(x => `
+      <div class="card"><div class="small"><b>${esc(x.q.q)}</b></div>
+        <div class="muted small" style="margin-top:4px">الصح: ${esc(x.q.options[x.q.answer])}</div>
+        <div class="tiny muted" style="margin-top:4px">${esc(x.q.why || '')}</div></div>`).join('') : ''}`;
+    $('#again').onclick = async () => { await idbDel('exams', ex.id); go('#/book/' + ex.bookId); };
+    $('#back2').onclick = () => go('#/book/' + ex.bookId);
+    save();
+  }
+  draw();
+}
+/* ================= إنجليزي من الصفر ================= */
+const EN = [
+  {
+    id: 'l1', title: 'تأسيس 1: الحروف ونطقها', sub: '26 حرف مع كلمة لكل حرف',
+    items: [
+      { en: 'A a', ar: 'Apple (تفاحة)', say: 'إيه' }, { en: 'B b', ar: 'Book (كتاب)', say: 'بي' },
+      { en: 'C c', ar: 'Cat (قطة)', say: 'سي' }, { en: 'D d', ar: 'Door (باب)', say: 'دي' },
+      { en: 'E e', ar: 'Egg (بيضة)', say: 'إي' }, { en: 'F f', ar: 'Fish (سمك)', say: 'إف' },
+      { en: 'G g', ar: 'Good (كويس)', say: 'جي' }, { en: 'H h', ar: 'House (بيت)', say: 'إتش' },
+      { en: 'I i', ar: 'Ink (حبر)', say: 'آي' }, { en: 'J j', ar: 'Job (شغل)', say: 'جيه' },
+      { en: 'K k', ar: 'Key (مفتاح)', say: 'كيه' }, { en: 'L l', ar: 'Lamp (لمبة)', say: 'إل' },
+      { en: 'M m', ar: 'Money (فلوس)', say: 'إم' }, { en: 'N n', ar: 'Name (اسم)', say: 'إن' },
+      { en: 'O o', ar: 'Open (افتح)', say: 'أو' }, { en: 'P p', ar: 'Pen (قلم)', say: 'بي' },
+      { en: 'Q q', ar: 'Question (سؤال)', say: 'كيو' }, { en: 'R r', ar: 'Road (طريق)', say: 'آر' },
+      { en: 'S s', ar: 'Sun (شمس)', say: 'إس' }, { en: 'T t', ar: 'Time (وقت)', say: 'تي' },
+      { en: 'U u', ar: 'Up (فوق)', say: 'يو' }, { en: 'V v', ar: 'Very (جدا)', say: 'في' },
+      { en: 'W w', ar: 'Water (مية)', say: 'دَبليو' }, { en: 'X x', ar: 'Box (صندوق)', say: 'إكس' },
+      { en: 'Y y', ar: 'Yes (أيوه)', say: 'واي' }, { en: 'Z z', ar: 'Zero (صفر)', say: 'زد' }
+    ]
+  },
+  {
+    id: 'l2', title: 'تأسيس 2: أول كلمات', sub: 'أرقام وألوان وعيلة',
+    items: [
+      { en: 'one', ar: 'واحد', say: 'وَن' }, { en: 'two', ar: 'اتنين', say: 'تو' },
+      { en: 'three', ar: 'تلاتة', say: 'ثري' }, { en: 'four', ar: 'أربعة', say: 'فور' },
+      { en: 'five', ar: 'خمسة', say: 'فايف' }, { en: 'six', ar: 'ستة', say: 'سِكس' },
+      { en: 'seven', ar: 'سبعة', say: 'سِفن' }, { en: 'eight', ar: 'تمانية', say: 'إيت' },
+      { en: 'nine', ar: 'تسعة', say: 'ناين' }, { en: 'ten', ar: 'عشرة', say: 'تِن' },
+      { en: 'red', ar: 'أحمر', say: 'رِد' }, { en: 'blue', ar: 'أزرق', say: 'بلو' },
+      { en: 'green', ar: 'أخضر', say: 'جرين' }, { en: 'black', ar: 'أسود', say: 'بلاك' },
+      { en: 'white', ar: 'أبيض', say: 'وايت' }, { en: 'father', ar: 'أب', say: 'فاذر' },
+      { en: 'mother', ar: 'أم', say: 'مَذر' }, { en: 'brother', ar: 'أخ', say: 'برَذر' },
+      { en: 'sister', ar: 'أخت', say: 'سِستر' }, { en: 'friend', ar: 'صاحب', say: 'فرِند' },
+      { en: 'day', ar: 'يوم', say: 'دَي' }, { en: 'night', ar: 'ليل', say: 'نايت' },
+      { en: 'work', ar: 'شغل', say: 'وِرك' }, { en: 'money', ar: 'فلوس', say: 'مَني' }
+    ]
+  },
+  {
+    id: 'l3', title: 'تأسيس 3: عبارات يومية', sub: 'جمل تقولها كل يوم',
+    items: [
+      { en: 'Hello', ar: 'أهلاً', say: 'هَلَو' }, { en: 'Good morning', ar: 'صباح الخير', say: 'جود مورنِنج' },
+      { en: 'How are you?', ar: 'إزيك؟', say: 'هاو آر يو' }, { en: 'I am fine', ar: 'أنا كويس', say: 'آي آم فاين' },
+      { en: 'Thank you', ar: 'شكراً', say: 'ثانك يو' }, { en: 'Please', ar: 'لو سمحت', say: 'بليز' },
+      { en: 'Sorry', ar: 'آسف', say: 'سوري' }, { en: 'What is your name?', ar: 'اسمك إيه؟', say: 'وات إز يور نيم' },
+      { en: 'My name is Ahmed', ar: 'اسمي أحمد', say: 'ماي نيم إز أحمد' }, { en: 'Where are you from?', ar: 'انت منين؟', say: 'وير آر يو فروم' },
+      { en: 'I am from Egypt', ar: 'أنا من مصر', say: 'آي آم فروم إيجبت' }, { en: 'How much?', ar: 'بكام؟', say: 'هاو ماتش' },
+      { en: 'I do not understand', ar: 'أنا مش فاهم', say: 'آي دو نوت أندرستاند' }, { en: 'Speak slowly please', ar: 'اتكلم بالراحة لو سمحت', say: 'سبيك سلو لي بليز' },
+      { en: 'See you tomorrow', ar: 'أشوفك بكرة', say: 'سي يو تومورو' }
+    ]
+  },
+  {
+    id: 'l4', title: 'تأسيس 4: المضارع البسيط', sub: 'تقول بتعمل إيه كل يوم',
+    items: [
+      { en: 'I work every day', ar: 'أنا بشتغل كل يوم', say: 'آي وِرك إفري دَي' },
+      { en: 'You study English', ar: 'انت بتدرس إنجليزي', say: 'يو ستادي إنجلش' },
+      { en: 'He works in a company', ar: 'هو بيشتغل في شركة (لاحظ الـ s)', say: 'هي وِركْس إن إي كومبَني' },
+      { en: 'She reads books', ar: 'هي بتقرا كتب (برضه s)', say: 'شي ريدز بوكس' },
+      { en: 'We live in Cairo', ar: 'احنا عايشين في القاهرة', say: 'وي لِف إن كايرو' },
+      { en: 'They play football', ar: 'هم بيلعبوا كورة', say: 'ذَي بلاي فوتبول' },
+      { en: 'I do not smoke', ar: 'أنا مش بدخن', say: 'آي دو نوت سموك' },
+      { en: 'Do you speak English?', ar: 'انت بتتكلم إنجليزي؟', say: 'دو يو سبيك إنجلش' }
+    ]
+  },
+  {
+    id: 'l5', title: 'تأسيس 5: أسئلة وأجوبة', sub: 'تعرف تسأل وترد',
+    items: [
+      { en: 'What do you do?', ar: 'بتشتغل إيه؟', say: 'وات دو يو دو' }, { en: 'I am a student', ar: 'أنا طالب', say: 'آي آم إيه ستودنت' },
+      { en: 'Where do you live?', ar: 'ساكن فين؟', say: 'وير دو يو ليف' }, { en: 'I live in El Marg', ar: 'ساكن في المرج', say: 'آي ليف إن المرج' },
+      { en: 'What time is it?', ar: 'الساعة كام؟', say: 'وات تايم إز إت' }, { en: 'It is seven o clock', ar: 'الساعة سبعة', say: 'إت إز سفن أو كلوك' },
+      { en: 'Can you help me?', ar: 'تقدر تساعدني؟', say: 'كان يو هيلب مي' }, { en: 'Of course', ar: 'طبعاً', say: 'أوف كورس' },
+      { en: 'How old are you?', ar: 'عندك كام سنة؟', say: 'هاو أولد آر يو' }, { en: 'I am twenty four years old', ar: 'عندي 24 سنة', say: 'آي آم توينتي فور ييرز أولد' }
+    ]
+  }
+];
+let PROG = JSON.parse(localStorage.getItem('mz_prog') || '{}');
+const saveProg = () => localStorage.setItem('mz_prog', JSON.stringify(PROG));
+
+function speak(t) {
+  try {
+    if (!('speechSynthesis' in window)) { toast('المتصفح ده مش بيدعم الصوت'); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'en-US'; u.rate = 0.8;
+    const v = speechSynthesis.getVoices().find(v => /en[-_]US/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { toast('الصوت مش شغال على الجهاز ده'); }
+}
+
+function viewEnglish() {
+  $('#subtitle').textContent = 'إنجليزي من الصفر';
+  const done = EN.filter(l => PROG[l.id]).length;
+  app.innerHTML = `
+  <div class="card">
+    <h2>إنجليزي من الصفر</h2>
+    <p class="muted small">من الحروف لحد ما تعرف تسأل وتجاوب. كل درس فيه نطق بالعربي واختبار صغير. الشغل ده محلي على تليفونك ومش بياخد من رصيد جيمناي.</p>
+    <div class="bar"><i style="width:${Math.round(done / EN.length * 100)}%"></i></div>
+    <div class="muted tiny">خلصت ${nf(done)} من ${nf(EN.length)} دروس</div>
+  </div>
+  <div class="list">${EN.map((l, i) => `
+    <div class="item" data-l="${l.id}" style="cursor:pointer">
+      <div class="ic">${PROG[l.id] ? '✅' : nf(i + 1)}</div>
+      <div class="grow"><div class="t">${esc(l.title)}</div><div class="muted tiny">${esc(l.sub)}</div></div>
+      <span class="muted">›</span>
+    </div>`).join('')}</div>`;
+  $$('[data-l]').forEach(x => x.onclick = () => openLesson(x.dataset.l));
+}
+
+function openLesson(id) {
+  const l = EN.find(x => x.id === id);
+  $('#subtitle').textContent = l.title;
+  app.innerHTML = `
+  <div class="card">
+    <h3>${esc(l.title)}</h3>
+    <p class="muted small">دوس على 🔊 تسمع النطق. اقرا النطق المكتوب بالعربي لو الصوت مش واضح.</p>
+  </div>
+  <div id="items">${l.items.map((it, i) => `
+    <div class="lesson">
+      <div class="grow">
+        <div class="en"><bdi dir="ltr">${esc(it.en)}</bdi></div>
+        <div class="ar">${esc(it.ar)}</div>
+        <div class="say">النطق: ${esc(it.say)}</div>
+      </div>
+      <button class="spk" data-say="${esc(it.en)}">🔊</button>
+    </div>`).join('')}</div>
+  <div class="btns" style="margin:12px 0 20px">
+    <button class="btn" id="startQuiz">اختبر نفسك في الدرس ده</button>
+    <button class="btn ghost" id="backEng">رجوع</button>
+  </div>`;
+  $$('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+  $('#backEng').onclick = () => go('#/english');
+  $('#startQuiz').onclick = () => lessonQuiz(l);
+}
+
+function lessonQuiz(l) {
+  const pool = [...l.items].sort(() => Math.random() - 0.5).slice(0, Math.min(6, l.items.length));
+  let i = 0, right = 0;
+  function draw() {
+    if (i >= pool.length) {
+      PROG[l.id] = true; saveProg();
+      app.innerHTML = `<div class="card center"><div style="font-size:40px">${right >= pool.length - 1 ? '🎉' : '👍'}</div>
+        <h2>${nf(right)} من ${nf(pool.length)}</h2>
+        <p class="muted">${right >= pool.length - 1 ? 'تمام، الدرس ده خلص' : 'جرب تاني، الدرس مش صعب'}</p>
+        <div class="btns"><button class="btn" id="again">اعيد الاختبار</button><button class="btn ghost" id="bk">رجوع للدروس</button></div></div>`;
+      $('#again').onclick = () => lessonQuiz(l);
+      $('#bk').onclick = () => go('#/english');
+      return;
+    }
+    const it = pool[i];
+    const others = l.items.filter(x => x !== it).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.ar);
+    const opts = [it.ar, ...others].sort(() => Math.random() - 0.5);
+    app.innerHTML = `<div class="card">
+      <div class="qhead"><span>${esc(l.title)}</span><span>${nf(i + 1)} من ${nf(pool.length)}</span></div>
+      <div class="qtext" style="direction:ltr;text-align:center;font-size:24px">${esc(it.en)}</div>
+      <p class="center muted small">معناها إيه؟</p>
+      <div id="opts">${opts.map((o, k) => `<button class="opt" data-o="${k}"><span class="k">${nf(k + 1)}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="fb"></div></div>`;
+    $$('#opts .opt').forEach(b => b.onclick = () => {
+      const ok = opts[+b.dataset.o] === it.ar;
+      if (ok) right++;
+      $$('#opts .opt').forEach(x => x.disabled = true);
+      b.classList.add(ok ? 'right' : 'wrong');
+      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? '✅ صح' : '❌ الصح: ' + esc(it.ar)}</div>
+        <button class="btn" id="nx">التالي</button>`;
+      $('#nx').onclick = () => { i++; draw(); };
+    });
+  }
+  draw();
+}
+
+/* ================= أقسام / برامج ================= */
+const PROGRAMS = [
+  { id: 'books', ic: '📚', t: 'كتابي ← امتحان', d: 'ارفع كتاب وخد منه امتحان', go: '#/home' },
+  { id: 'english', ic: '🔤', t: 'إنجليزي من الصفر', d: 'تأسيس من الحروف', go: '#/english' },
+  { id: 'custom', ic: '✨', t: 'برنامج مخصص', d: 'اكتب أي موضوع وأعملك أسئلة عليه', go: '#/custom' }
+];
+async function viewPrograms() {
+  $('#subtitle').textContent = 'أقسام التطبيق';
+  const custom = JSON.parse(localStorage.getItem('mz_custom') || '[]');
+  app.innerHTML = `
+  <div class="card"><h2>الأقسام</h2><p class="muted small">الأقسام دي شغالة دلوقتي. الباقي بنضيفه لما تحتاجه.</p></div>
+  <div class="grid">
+    ${PROGRAMS.map(p => `<a class="tile" href="${p.go}" style="text-decoration:none;color:inherit">
+      <span class="ic">${p.ic}</span><span class="t">${esc(p.t)}</span>
+      <div class="tiny muted" style="margin-top:4px">${esc(p.d)}</div></a>`).join('')}
+    <div class="tile soon"><span class="ic">➗</span><span class="t">رياضيات</span><div class="tiny muted" style="margin-top:4px">قريب</div></div>
+    <div class="tile soon"><span class="ic">⚡</span><span class="t">مراجعة سريعة</span><div class="tiny muted" style="margin-top:4px">قريب</div></div>
+  </div>
+  ${custom.length ? `<h3 style="margin:16px 0 8px">برامجي اللي عملتها</h3><div class="list">
+    ${custom.map(c => `<div class="item" data-c="${c.id}" style="cursor:pointer"><div class="ic">✨</div>
+      <div class="grow"><div class="t">${esc(c.topic)}</div><div class="muted tiny">${nf(c.qs.length)} سؤال</div></div><span class="muted">›</span></div>`).join('')}
+  </div>` : ''}
+  <div class="note">عايز قسم جديد؟ قولي وأنا أضيفه. الأقسام مبنية بحيث تزود قسم من غير ما نلمس الباقي.</div>`;
+  $$('[data-c]').forEach(x => x.onclick = () => {
+    const c = custom.find(y => y.id === x.dataset.c);
+    if (c) runCustom(c);
+  });
+}
+
+async function viewCustom() {
+  $('#subtitle').textContent = 'برنامج مخصص';
+  app.innerHTML = `
+  <div class="card">
+    <h2>اعمل برنامج على أي موضوع</h2>
+    <p class="muted small">اكتب الموضوع اللي عايز تتعلمه، وأنا أطلعلك 8 أسئلة تختبر بيها نفسك. مثال: أساسيات المحاسبة، تاريخ مصر الحديث، مبادئ التسويق.</p>
+    <label class="f">الموضوع</label>
+    <input type="text" id="topic" placeholder="مثال: أساسيات المحاسبة">
+    <div class="btns" style="margin-top:10px"><button class="btn" id="mkC">اعمل البرنامج</button></div>
+    <div id="cwork" style="margin-top:12px"></div>
+  </div>`;
+  $('#mkC').onclick = async () => {
+    const topic = $('#topic').value.trim();
+    if (!topic) { toast('اكتب الموضوع الأول'); return; }
+    if (!S.key) { $('#cwork').innerHTML = `<div class="note bad">محتاج مفتاح جيمناي. <a href="#/settings">حطه من الإعدادات</a>.</div>`; return; }
+    $('#cwork').innerHTML = `<div class="muted small">بجهز الأسئلة...</div>`;
+    try {
+      const txt = await gen(`اكتب 8 أسئلة اختيار من متعدد بالعربي عن موضوع «${topic}» لمستوى مبتدئ.
+كل سؤال 4 اختيارات وإجابة صحيحة واحدة وشرح قصير. رجّع JSON بس.`, { schema: QSCHEMA, temp: 0.7, maxTokens: 2600 });
+      const arr = parseJSON(txt);
+      const qs = (Array.isArray(arr) ? arr : []).filter(q => q && q.q && Array.isArray(q.options) && q.answer >= 0 && q.answer < q.options.length);
+      if (!qs.length) throw new Error('مفيش أسئلة رجعت');
+      const prog = { id: uid(), topic, qs, createdAt: Date.now() };
+      const custom = JSON.parse(localStorage.getItem('mz_custom') || '[]');
+      custom.unshift(prog); localStorage.setItem('mz_custom', JSON.stringify(custom.slice(0, 20)));
+      runCustom(prog);
+    } catch (e) { $('#cwork').innerHTML = errBox(e); }
+  };
+}
+
+function runCustom(c) {
+  $('#subtitle').textContent = c.topic.slice(0, 24);
+  let i = 0, right = 0;
+  function draw() {
+    if (i >= c.qs.length) {
+      app.innerHTML = `<div class="card center"><div style="font-size:40px">🎯</div><h2>${nf(right)} من ${nf(c.qs.length)}</h2>
+        <div class="btns"><button class="btn" id="ag">اعيد</button><button class="btn ghost" id="bk">الأقسام</button></div></div>`;
+      $('#ag').onclick = () => runCustom(c); $('#bk').onclick = () => go('#/programs');
+      return;
+    }
+    const q = c.qs[i];
+    app.innerHTML = `<div class="card">
+      <div class="qhead"><span>${esc(c.topic)}</span><span>${nf(i + 1)} من ${nf(c.qs.length)}</span></div>
+      <div class="qtext">${esc(q.q)}</div>
+      <div id="opts">${q.options.map((o, k) => `<button class="opt" data-o="${k}"><span class="k">${'أبجد'[k] || k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="fb"></div></div>`;
+    $$('#opts .opt').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.o === q.answer;
+      if (ok) right++;
+      $$('#opts .opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.answer) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? '✅ صح' : '❌ غلط'}${q.why ? '<br>' + esc(q.why) : ''}</div><button class="btn" id="nx">التالي</button>`;
+      $('#nx').onclick = () => { i++; draw(); };
+    });
+  }
+  draw();
+}
+
+/* ================= الإعدادات ================= */
+function viewSettings() {
+  $('#subtitle').textContent = 'الإعدادات';
+  app.innerHTML = `
+  <div class="card">
+    <h2>مفتاح جيمناي</h2>
+    <p class="muted small">هات مفتاح من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> والصقه هنا. المفتاح بيتحفظ على تليفونك بس، ومش بيروح أي سيرفر غير جوجل.</p>
+    <label class="f">المفتاح</label>
+    <input type="password" id="keyIn" placeholder="AIza..." value="${S.key ? esc(S.key) : ''}" autocomplete="off">
+    <label class="f">الموديل</label>
+    <select id="modelSel"><option value="">تلقائي (أسرع موديل متاح)</option>${MODELS.map(m => `<option ${S.model === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="saveKey">احفظ</button>
+      <button class="btn ghost" id="testKey">اختبر المفتاح</button>
+    </div>
+    <div id="keyMsg" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>حدود قراءة الكتب</h2>
+    <p class="muted small">الكتاب الكبير بياخد وقت وممكن يهنج التليفون. القيم دي بتحدد نقف عند فين.</p>
+    <label class="f">أقصى عدد صفحات</label>
+    <input type="text" id="maxPages" value="${S.maxPages}" inputmode="numeric">
+    <label class="f">أقصى عدد حروف</label>
+    <input type="text" id="maxChars" value="${S.maxChars}" inputmode="numeric">
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" id="saveLimits">احفظ الحدود</button></div>
+  </div>
+  <div class="card">
+    <h2>عن التطبيق</h2>
+    <p class="small">التطبيق ده ملف واحد شغال على GitHub Pages. مفيش سيرفر ومفيش اشتراك. الكتب والامتحانات محفوظة في متصفحك (IndexedDB)، والمفتاح في تخزين المتصفح.</p>
+    <p class="small muted">لو الكتاب سكانر صور مش هيتقرا. ولو المفتاح خلص رصيده اليومي، التطبيق هيقولك تستنى.</p>
+    <div class="btns"><button class="btn danger" id="clearAll">امسح كل حاجة من الجهاز</button></div>
+  </div>`;
+  $('#saveKey').onclick = async () => {
+    S.key = $('#keyIn').value.trim(); S.model = $('#modelSel').value; saveS();
+    $('#keyMsg').innerHTML = `<div class="note">اتحفظ.</div>`;
+    if (S.key) { try { await loadModels(); $('#keyMsg').innerHTML = `<div class="note">اتحفظ، والمفتاح شغال. عندك ${nf(MODELS.length)} موديل متاح.</div>`; viewSettings(); } catch (e) { $('#keyMsg').innerHTML = errBox(e); } }
+  };
+  $('#testKey').onclick = async () => {
+    S.key = $('#keyIn').value.trim(); saveS();
+    $('#keyMsg').innerHTML = `<div class="muted small">بجرب...</div>`;
+    try {
+      await loadModels();
+      const t = await gen('اكتب كلمة واحدة: تمام', { maxTokens: 20, temp: 0 });
+      $('#keyMsg').innerHTML = `<div class="note">المفتاح شغال. الموديل: <bdi dir="ltr">${esc(pickModel())}</bdi></div>`;
+    } catch (e) { $('#keyMsg').innerHTML = errBox(e); }
+  };
+  $('#saveLimits').onclick = () => {
+    S.maxPages = Math.max(20, parseInt($('#maxPages').value) || 220);
+    S.maxChars = Math.max(20000, parseInt($('#maxChars').value) || 350000);
+    saveS(); toast('اتحفظت الحدود');
+  };
+  $('#clearAll').onclick = async () => {
+    if (!confirm('ده هيمسح الكتب والامتحانات والمفتاح من الجهاز. متأكد؟')) return;
+    localStorage.clear();
+    for (const s of ['books', 'exams', 'kv']) {
+      try { const d = await db(); await new Promise(r => { const t = d.transaction(s, 'readwrite'); t.objectStore(s).clear(); t.oncomplete = r; }); } catch (e) {}
+    }
+    location.reload();
+  };
+}
+
+/* ================= تشغيل ================= */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+render();
+</script>
+</body>
+</html>
