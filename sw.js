@@ -1,4 +1,4 @@
-const CACHE = 'mz-v3';
+const CACHE = 'mz-v5';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(

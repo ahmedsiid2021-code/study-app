@@ -6,7 +6,7 @@
 <title>مذاكرة — كتابك يبقى امتحان</title>
 <meta name="theme-color" content="#0e6b57">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="i192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#f6f4ef; --card:#ffffff; --ink:#17201d; --muted:#5f6b66; --line:#e2ded4;
@@ -98,10 +98,24 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
   color:var(--ink);font-size:15px;line-height:1.5;
 }
 .opt .k{width:24px;height:24px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;font-weight:700}
-.opt.right{border-color:var(--ok);background:#eaf7ee}
-.opt.wrong{border-color:var(--danger);background:#fdeceb}
+.opt{position:relative;border-width:1.5px;align-items:center}
+.opt .txt{flex:1;min-width:0}
+.opt .mark{font-size:17px;line-height:1;flex:none}
+.opt .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;flex:none}
+.opt .tag.ok{background:#15803d;color:#fff}
+.opt .tag.bad{background:#b42318;color:#fff}
+.opt.right{border-color:#15803d;border-width:2px;background:#d9f2e1;box-shadow:inset 5px 0 0 #15803d}
+.opt.wrong{border-color:#b42318;border-width:2px;background:#fbdcd9;box-shadow:inset 5px 0 0 #b42318}
+.opt.right .k{background:#15803d;color:#fff;border-color:#15803d}
+.opt.wrong .k{background:#b42318;color:#fff;border-color:#b42318}
+.opt.right .txt{font-weight:700}
+.opt.wrong .txt{text-decoration:line-through;text-decoration-thickness:1.5px}
 .opt.pick{border-color:var(--brand)}
 .opt:disabled{opacity:1;cursor:default}
+@media (prefers-color-scheme:dark){
+  .opt.right{background:#0f2f1d;border-color:#4ade80;box-shadow:inset 5px 0 0 #4ade80}
+  .opt.wrong{background:#3a1512;border-color:#f87171;box-shadow:inset 5px 0 0 #f87171}
+}
 .fb{border-radius:12px;padding:12px;margin:6px 0 12px;font-size:14px;line-height:1.6}
 .fb.ok{background:#eaf7ee;border:1px solid #b7e2c4}
 .fb.bad{background:#fdeceb;border:1px solid #f5c2c0}
@@ -645,10 +659,17 @@ async function viewExam() {
       <div class="qhead"><span>سؤال ${nf(idx + 1)} من ${nf(qs.length)}</span><span>صفحة ${esc(q.pages || '')}</span></div>
       <div class="bar"><i style="width:${Math.round(((idx) / qs.length) * 100)}%"></i></div>
       <div class="qtext">${esc(q.q)}</div>
-      <div id="opts">${q.options.map((o, i) => `
-        <button class="opt ${picked != null && i === q.answer ? 'right' : ''} ${picked != null && picked === i && i !== q.answer ? 'wrong' : ''}"
+      <div id="opts">${q.options.map((o, i) => {
+        const isRight = picked != null && i === q.answer;
+        const isWrongPick = picked != null && picked === i && i !== q.answer;
+        return `<button class="opt ${isRight ? 'right' : ''} ${isWrongPick ? 'wrong' : ''}"
           data-i="${i}" ${picked != null ? 'disabled' : ''}>
-          <span class="k">${'أبجد'[i] || i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+          <span class="k">${'أبجد'[i] || i + 1}</span>
+          <span class="txt">${esc(o)}</span>
+          ${isRight ? '<span class="tag ok">الإجابة الصح</span>' : ''}
+          ${isWrongPick ? '<span class="tag bad">إجابتك</span>' : ''}
+          ${isRight ? '<span class="mark">✅</span>' : isWrongPick ? '<span class="mark">❌</span>' : ''}
+        </button>`; }).join('')}</div>
       <div id="fb"></div>
       <div class="btns" style="margin-top:6px">
         ${picked != null ? `<button class="btn" id="next">${idx + 1 < qs.length ? 'السؤال اللي بعده' : 'شوف النتيجة'}</button>` : ''}
@@ -928,13 +949,16 @@ function runCustom(c) {
     app.innerHTML = `<div class="card">
       <div class="qhead"><span>${esc(c.topic)}</span><span>${nf(i + 1)} من ${nf(c.qs.length)}</span></div>
       <div class="qtext">${esc(q.q)}</div>
-      <div id="opts">${q.options.map((o, k) => `<button class="opt" data-o="${k}"><span class="k">${'أبجد'[k] || k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="opts">${q.options.map((o, k) => `<button class="opt" data-o="${k}"><span class="k">${'أبجد'[k] || k + 1}</span><span class="txt">${esc(o)}</span></button>`).join('')}</div>
       <div id="fb"></div></div>`;
     $$('#opts .opt').forEach(b => b.onclick = () => {
       const ok = +b.dataset.o === q.answer;
       if (ok) right++;
-      $$('#opts .opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.answer) x.classList.add('right'); });
-      if (!ok) b.classList.add('wrong');
+      $$('#opts .opt').forEach(x => {
+        x.disabled = true;
+        if (+x.dataset.o === q.answer) { x.classList.add('right'); x.insertAdjacentHTML('beforeend', '<span class="tag ok">الإجابة الصح</span><span class="mark">✅</span>'); }
+      });
+      if (!ok) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', '<span class="tag bad">إجابتك</span><span class="mark">❌</span>'); }
       $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? '✅ صح' : '❌ غلط'}${q.why ? '<br>' + esc(q.why) : ''}</div><button class="btn" id="nx">التالي</button>`;
       $('#nx').onclick = () => { i++; draw(); };
     });
