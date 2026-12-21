@@ -423,7 +423,7 @@ function render() {
   $$('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === route.name));
   $('#btnBack').style.display = TABS[route.name] ? 'none' : '';
   window.scrollTo(0, 0);
-  const map = { home: viewHome, book: viewBook, exam: viewExam, english: viewEnglish, programs: viewPrograms, settings: viewSettings, custom: viewCustom };
+  const map = { home: viewHome, book: viewBook, read: viewRead, exam: viewExam, english: viewEnglish, programs: viewPrograms, settings: viewSettings, custom: viewCustom };
   (map[route.name] || viewHome)();
 }
 
@@ -534,6 +534,7 @@ async function viewBook() {
       ${[8, 12, 20].map((n, i) => `<button class="btn ${i === 1 ? '' : 'ghost'}" data-n="${n}">${n} سؤال</button>`).join('')}
     </div>
     <div class="btns" style="margin-top:10px">
+      ${b.pagesData ? `<button class="btn soft" id="readBook">اقرا الكتاب</button>` : ''}
       <button class="btn" id="mkExam">اعمل امتحان</button>
       <button class="btn soft" id="mkDiff">صعوبات المادة</button>
     </div>
@@ -555,8 +556,44 @@ async function viewBook() {
   });
   $('#mkExam').onclick = () => makeExam(b, count);
   $('#mkDiff').onclick = () => makeDiffs(b);
+  const rb = $('#readBook'); if (rb) rb.onclick = () => go('#/read/' + b.id);
   $$('[data-ex]').forEach(x => x.onclick = () => go('#/exam/' + x.dataset.ex));
   $$('[data-delex]').forEach(x => x.onclick = async (e) => { e.stopPropagation(); await idbDel('exams', x.dataset.delex); viewBook(); });
+}
+
+/* ================= قارئ الكتاب ================= */
+async function viewRead() {
+  const b = await idbGet('books', route.id);
+  if (!b || !b.pagesData || !b.pagesData.length) { go('#/home'); return; }
+  const pages = b.pagesData;
+  let n = parseInt(sessionStorage.getItem('mz_read_' + b.id) || '1') || 1;
+  n = Math.min(Math.max(1, n), pages.length);
+  $('#subtitle').textContent = 'قراية: ' + b.title.slice(0, 20);
+  function draw() {
+    const p = pages[n - 1] || { title: '', text: '' };
+    app.innerHTML = `
+    <div class="card">
+      <div class="row between"><span class="pill">صفحة ${nf(n)} من ${nf(pages.length)}</span><span class="muted tiny">${esc(b.title)}</span></div>
+      <h2 style="margin-top:10px">${esc(p.title)}</h2>
+      <div class="small" style="white-space:pre-wrap;line-height:1.95">${esc(p.text)}</div>
+    </div>
+    <div class="btns">
+      <button class="btn ghost" id="pv" ${n === 1 ? 'disabled' : ''}>اللي قبلها</button>
+      <button class="btn" id="nx2" ${n === pages.length ? 'disabled' : ''}>اللي بعدها</button>
+    </div>
+    <div class="card flat">
+      <label class="f">روح لصفحة</label>
+      <div class="row"><input type="text" id="jump" inputmode="numeric" placeholder="رقم الصفحة"><button class="btn sm" id="goJump">روح</button></div>
+    </div>`;
+    const set = k => { n = k; sessionStorage.setItem('mz_read_' + b.id, n); draw(); window.scrollTo(0, 0); };
+    $('#pv').onclick = () => { if (n > 1) set(n - 1); };
+    $('#nx2').onclick = () => { if (n < pages.length) set(n + 1); };
+    $('#goJump').onclick = () => {
+      const v = parseInt($('#jump').value);
+      if (v >= 1 && v <= pages.length) set(v); else toast('رقم الصفحة مش موجود');
+    };
+  }
+  draw();
 }
 
 /* ================= الامتحان ================= */
@@ -757,7 +794,10 @@ async function viewExam() {
         <div class="ansline ok">الصح: ${esc(x.q.options[x.q.answer])} ✅</div>
         ${x.q.why ? `<div class="tiny muted" style="margin-top:4px">${esc(x.q.why)}</div>` : ''}
       </div>`).join('') : `<div class="note">مفيش أخطاء، كله صح.</div>`}`;
-    $('#again').onclick = async () => { await idbDel('exams', ex.id); go('#/book/' + ex.bookId); };
+    $('#again').onclick = async () => {
+      if (ex.builtin) { ex.answers = {}; ex.score = null; await idbPut('exams', ex); go('#/exam/' + ex.id); return; }
+      await idbDel('exams', ex.id); go('#/book/' + ex.bookId);
+    };
     $('#back2').onclick = () => go('#/book/' + ex.bookId);
   }
 
@@ -1084,11 +1124,40 @@ function viewSettings() {
   };
 }
 
+/* ================= الكتاب الجاهز ================= */
+const BUILTIN_ID = 'maliya-200';
+const BUILTIN_EXAM_ID = 'maliya-200-exam';
+async function seedBuiltin() {
+  try {
+    if (localStorage.getItem('mz_seed_' + BUILTIN_ID)) return;
+    const bj = await (await fetch('./book-200.json', { cache: 'no-cache' })).json();
+    const ej = await (await fetch('./exam-200.json', { cache: 'no-cache' })).json();
+    const pd = bj.pages || [];
+    if (!pd.length) return;
+    const text = pd.map(p => '[[ص' + p.n + ']]\n' + p.title + '\n' + p.text).join('\n\n');
+    if (!(await idbGet('books', BUILTIN_ID))) {
+      await idbPut('books', {
+        id: BUILTIN_ID, title: bj.title, text: text, chars: text.length,
+        pages: pd.length, totalPages: pd.length, scanned: false,
+        createdAt: Date.now(), secs: 0, builtin: true, pagesData: pd
+      });
+    }
+    if (!(await idbGet('exams', BUILTIN_EXAM_ID)) && ej.questions && ej.questions.length) {
+      await idbPut('exams', {
+        id: BUILTIN_EXAM_ID, bookId: BUILTIN_ID, title: ej.title,
+        questions: ej.questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, why: q.why, pages: String(q.page || '') })),
+        createdAt: Date.now(), score: null, answers: {}, builtin: true
+      });
+    }
+    localStorage.setItem('mz_seed_' + BUILTIN_ID, '1');
+  } catch (e) { console.warn('seed', e); }
+}
+
 /* ================= تشغيل ================= */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
-render();
+seedBuiltin().catch(() => {}).then(render);
 </script>
 </body>
 </html>
