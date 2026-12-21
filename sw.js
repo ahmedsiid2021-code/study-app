@@ -1,4 +1,4 @@
-const CACHE = 'mz-v9';
+const CACHE = 'mz-v10';
 const ALIAS = { 'book-200.json': 'book.json', 'exam-200.json': 'exam.json' };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
@@ -6,6 +6,8 @@ self.addEventListener('activate', e => {
     const ks = await caches.keys();
     await Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
+    const cs = await self.clients.matchAll({ type: 'window' });
+    for (const c of cs) { try { await c.navigate(c.url); } catch (err) {} }
   })());
 });
 async function patchedPage(req) {
