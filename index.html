@@ -1130,8 +1130,8 @@ const BUILTIN_EXAM_ID = 'maliya-200-exam';
 async function seedBuiltin() {
   try {
     if (localStorage.getItem('mz_seed_' + BUILTIN_ID)) return;
-    const bj = await (await fetch('./book-200.json', { cache: 'no-cache' })).json();
-    const ej = await (await fetch('./exam-200.json', { cache: 'no-cache' })).json();
+    const bj = await (await fetch('./book.json', { cache: 'no-cache' })).json();
+    const ej = await (await fetch('./exam.json', { cache: 'no-cache' })).json();
     const pd = bj.pages || [];
     if (!pd.length) return;
     const text = pd.map(p => '[[ص' + p.n + ']]\n' + p.title + '\n' + p.text).join('\n\n');
