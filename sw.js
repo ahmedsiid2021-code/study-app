@@ -1,4 +1,5 @@
-const CACHE = 'mz-v6';
+const CACHE = 'mz-v7';
+const ALIAS = { 'book-200.json': 'book.json', 'exam-200.json': 'exam.json' };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(
@@ -12,8 +13,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin !== location.origin) return;
+  const file = u.pathname.split('/').pop();
+  const real = ALIAS[file];
+  const target = real ? new URL(u.pathname.replace(file, real) + u.search, u) : null;
   e.respondWith(
-    fetch(req)
+    fetch(target ? new Request(target, { cache: 'no-cache' }) : req)
       .then(r => {
         const c = r.clone();
         caches.open(CACHE).then(ca => ca.put(req, c)).catch(() => {});
