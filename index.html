@@ -80,6 +80,11 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
 .score{font-size:46px;font-weight:800;line-height:1.05;color:var(--brand);margin:4px 0 10px}
 .resrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .rep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 12px}
+.btn.big{padding:18px 16px;font-size:19px;border-radius:14px}
+.qlinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.qlink{background:var(--brand-soft);color:var(--brand);border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.qlink.plain{background:transparent;color:var(--muted);text-decoration:underline;padding:6px 0;font-weight:500}
+.hero .btn.big{margin-top:2px}
 .ansline{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px}
 .ansline.ok{background:#d9f2e1;color:#14532d;font-weight:700}
 .ansline.bad{background:#fbdcd9;color:#7f1d1d}
@@ -428,12 +433,12 @@ $('#btnBack').onclick = () => history.length > 1 ? history.back() : go('#/home')
 
 function render() {
   const raw = (location.hash || '#/home').replace(/^#\/?/, '');
-  const [name, id] = raw.split('/');
-  route = { name: name || 'home', id: id || null };
+  const [name, id, extra] = raw.split('/');
+  route = { name: name || 'home', id: id || null, extra: extra || null };
   $$('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === route.name));
   $('#btnBack').style.display = TABS[route.name] ? 'none' : '';
   window.scrollTo(0, 0);
-  const map = { home: viewHome, book: viewBook, read: viewRead, exam: viewExam, english: viewEnglish, programs: viewPrograms, settings: viewSettings, custom: viewCustom };
+  const map = { home: viewHome, book: viewBook, read: viewRead, exam: viewExam, english: viewEnglish, programs: viewPrograms, settings: viewSettings, custom: viewCustom, mistakes: viewMistakes };
   (map[route.name] || viewHome)();
 }
 
@@ -465,10 +470,16 @@ async function viewHome() {
   $('#subtitle').textContent = 'كتابك يبقى امتحان';
   app.innerHTML = `
   <button class="btn soft" id="installBtn" style="display:none;margin-bottom:12px">ثبّت التطبيق على شاشتك</button>
-  <div class="card" id="readyCard" style="display:none">
-    <div class="row between"><h2 class="grow">الامتحان الجاهز</h2><span class="pill">٢٠٠ سؤال</span></div>
-    <p class="muted small">مبادئ المالية العامة — ٢٠٠ عبارة صح/خطأ من كتاب ٢٠٠ صفحة. بعد الامتحان بيطلعلك تقرير بدرجتك وأضعف الأبواب عندك وكل غلطة بشرحها.</p>
-    <div class="btns"><button class="btn" id="startBuiltin">ابدأ الامتحان</button><button class="btn ghost" id="readBuiltin">اقرا الكتاب</button></div>
+  <div class="card hero" id="readyCard" style="display:none">
+    <div class="tiny muted">امتحان جاهز · صح/خطأ · ٢٠٠ سؤال</div>
+    <h2 style="margin:4px 0 6px">مبادئ المالية العامة</h2>
+    <p class="muted small" style="margin:0 0 12px">٢٠٠ عبارة من كتاب ٢٠٠ صفحة، وتقرير بعد كل امتحان بأضعف الأبواب وكل غلطة بشرحها.</p>
+    <button class="btn big" id="startBuiltin">ابدأ الامتحان</button>
+    <div class="qlinks">
+      <button class="qlink" id="quick20">امتحان سريع ٢٠ سؤال</button>
+      <button class="qlink" id="readBuiltin">اقرا الكتاب</button>
+      <button class="qlink" id="goMistakes">راجع غلطاتي</button>
+    </div>
   </div>
   <div class="card">
     <h2>ارفع كتابك</h2>
@@ -505,6 +516,8 @@ async function viewHome() {
       rc.style.display = '';
       $('#startBuiltin').onclick = () => go('#/exam/' + BUILTIN_EXAM_ID);
       $('#readBuiltin').onclick = () => go('#/read/' + BUILTIN_ID);
+      $('#quick20').onclick = () => makeQuick(BUILTIN_ID, 20);
+      $('#goMistakes').onclick = () => go('#/mistakes');
     }
     const el = $('#bookList');
     if (!books.length) { el.innerHTML = `<div class="card flat muted small">لسه مفيش كتب. ابدأ برفع كتاب فوق.</div>`; return; }
@@ -583,6 +596,7 @@ async function viewBook() {
       ${b.pagesData ? `<button class="btn soft" id="readBook">اقرا الكتاب</button>` : ''}
       <button class="btn" id="mkExam">اعمل امتحان</button>
       <button class="btn soft" id="mkDiff">صعوبات المادة</button>
+      ${b.id === BUILTIN_ID ? `<button class="btn soft" id="mkQuick">امتحان سريع ٢٠</button>` : ''}
     </div>
     <div id="work" style="margin-top:12px"></div>
   </div>
@@ -590,7 +604,7 @@ async function viewBook() {
   <div class="list" id="examList">${exams.length ? exams.map(e => `
     <div class="item" data-ex="${e.id}" style="cursor:pointer">
       <div class="ic">📝</div>
-      <div class="grow"><div class="t">${nf(e.questions.length)} سؤال · ${e.score != null ? 'نتيجتك ' + nf(e.score) + '/' + nf(e.questions.length) : 'لسه مفتوح'}</div>
+      <div class="grow"><div class="t">${nf(e.questions.length)} سؤال · ${e.score != null ? 'نتيجتك ' + nf(e.score) + '/' + nf(e.questions.length) : (e.cur ? 'وقفت عند سؤال ' + nf(e.cur + 1) : 'لسه مفتوح')}</div>
       <div class="muted tiny">${new Date(e.createdAt).toLocaleDateString('ar-EG')}</div></div>
       <button data-delex="${e.id}">🗑</button>
     </div>`).join('') : `<div class="card flat muted small">لسه مفيش امتحانات.</div>`}</div>`;
@@ -602,6 +616,7 @@ async function viewBook() {
   });
   $('#mkExam').onclick = () => makeExam(b, count);
   $('#mkDiff').onclick = () => makeDiffs(b);
+  const mq = $('#mkQuick'); if (mq) mq.onclick = () => makeQuick(b.id, 20);
   const rb = $('#readBook'); if (rb) rb.onclick = () => go('#/read/' + b.id);
   $$('[data-ex]').forEach(x => x.onclick = () => go('#/exam/' + x.dataset.ex));
   $$('[data-delex]').forEach(x => x.onclick = async (e) => { e.stopPropagation(); await idbDel('exams', x.dataset.delex); viewBook(); });
@@ -612,7 +627,7 @@ async function viewRead() {
   const b = await idbGet('books', route.id);
   if (!b || !b.pagesData || !b.pagesData.length) { go('#/home'); return; }
   const pages = b.pagesData;
-  let n = parseInt(sessionStorage.getItem('mz_read_' + b.id) || '1') || 1;
+  let n = parseInt(route.extra || sessionStorage.getItem('mz_read_' + b.id) || '1') || 1;
   n = Math.min(Math.max(1, n), pages.length);
   $('#subtitle').textContent = 'قراية: ' + b.title.slice(0, 20);
   function draw() {
@@ -763,14 +778,60 @@ function chapterOf(q, isBuiltin) {
   return { key: 'none', name: 'من غير صفحات', pageLabel: '' };
 }
 
+function openPage(bookId, page) {
+  const p = String(page || '').trim();
+  if (!bookId || !/^\d+$/.test(p)) { toast('الصفحة مش متاحة للسؤال ده'); return; }
+  sessionStorage.setItem('mz_read_' + bookId, p);
+  go('#/read/' + bookId + '/' + p);
+}
+function flagQuestion(ex, i, q) {
+  const list = JSON.parse(localStorage.getItem('mz_flags') || '[]');
+  if (list.some(x => x.q === q.q)) { toast('السؤال ده متسجل قبل كده'); return; }
+  list.unshift({ q: q.q, page: q.pages || '', exam: ex.title || '', at: Date.now() });
+  localStorage.setItem('mz_flags', JSON.stringify(list.slice(0, 200)));
+  toast('اتسجل، هنراجع السؤال');
+}
+async function makeQuick(bookId, n) {
+  n = n || 20;
+  const b = await idbGet('books', bookId);
+  const base = await idbGet('exams', BUILTIN_EXAM_ID);
+  if (!b || !base || !base.questions || !base.questions.length) { toast('الامتحان الجاهز لسه بيتحمّل، جرب تاني'); return; }
+  const groups = new Map();
+  base.questions.forEach(q => {
+    const k = chapterOf(q, true).key;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(q);
+  });
+  const per = Math.max(1, Math.floor(n / groups.size));
+  const pick = [];
+  for (const arr of groups.values()) {
+    const sh = arr.slice().sort(() => Math.random() - 0.5);
+    pick.push(...sh.slice(0, per));
+  }
+  const used = new Set(pick.map(q => q.q));
+  const rest = base.questions.filter(q => !used.has(q.q)).sort(() => Math.random() - 0.5);
+  while (pick.length < n && rest.length) pick.push(rest.pop());
+  pick.sort(() => Math.random() - 0.5);
+  const ex = { id: uid(), bookId, title: 'امتحان سريع — ' + String(b.title).slice(0, 24), questions: pick.slice(0, n), createdAt: Date.now(), score: null, answers: {} };
+  await idbPut('exams', ex);
+  go('#/exam/' + ex.id);
+}
+async function makeFromQuestions(items, bookId, title) {
+  if (!items.length) { toast('مفيش أسئلة'); return; }
+  const ex = { id: uid(), bookId, title: title || 'مراجعة غلطاتي', questions: items.map(x => x.q), createdAt: Date.now(), score: null, answers: {} };
+  await idbPut('exams', ex);
+  go('#/exam/' + ex.id);
+}
+
 async function viewExam() {
   const ex = await idbGet('exams', route.id);
   if (!ex) { go('#/home'); return; }
   const qs = ex.questions;
-  let idx = 0;
   const answered = Object.assign({}, ex.answers || {});
-  const t0 = Date.now();
-  let tick = null, elapsed = 0;
+  let idx = (ex.cur != null && ex.cur >= 0 && ex.cur <= qs.length) ? ex.cur : 0;
+  let elapsed = ex.seconds || 0;
+  const t0 = Date.now() - elapsed * 1000;
+  let tick = null;
 
   function clock() {
     elapsed = Math.round((Date.now() - t0) / 1000);
@@ -781,10 +842,15 @@ async function viewExam() {
 
   async function save() {
     ex.answers = answered;
+    ex.cur = idx;
     ex.score = Object.keys(answered).filter(k => qs[+k] && qs[+k].answer === answered[k]).length;
     ex.seconds = elapsed;
+    ex.updatedAt = Date.now();
     try { await idbPut('exams', ex); } catch (e) {}
   }
+  const saveNow = () => { save(); };
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
   function draw() {
     if (idx >= qs.length) return done();
@@ -822,13 +888,19 @@ async function viewExam() {
       $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">
         <b>${ok ? '✅ إجابتك صح' : '❌ إجابتك غلط'}</b><br>
         الإجابة الصح: العبارة <b>${q.answer === 0 ? 'صح' : 'غلط'}</b>
-        ${q.why ? '<br>' + esc(q.why) : ''}</div>`;
+        ${q.why ? '<br>' + esc(q.why) : ''}</div>
+        <div class="qlinks">
+          ${/^\d+$/.test(String(q.pages || '')) ? `<button class="qlink" id="openPage">افتح صفحة ${esc(q.pages)}</button>` : ''}
+          <button class="qlink plain" id="flagQ">فيه مشكلة في السؤال؟</button>
+        </div>`;
+      const op = $('#openPage'); if (op) op.onclick = () => openPage(ex.bookId, q.pages);
+      const fq = $('#flagQ'); if (fq) fq.onclick = () => flagQuestion(ex, idx, q);
     }
     $$('#opts .opt').forEach(b => b.onclick = () => {
       if (answered[idx] != null) return;
       answered[idx] = +b.dataset.i; save(); draw();
     });
-    const nb = $('#next'); if (nb) nb.onclick = () => { idx++; draw(); };
+    const nb = $('#next'); if (nb) nb.onclick = () => { idx++; save(); draw(); };
     $('#quit').onclick = () => { clearInterval(tick); go('#/book/' + ex.bookId); };
   }
 
@@ -1223,6 +1295,64 @@ function runCustom(c) {
   draw();
 }
 
+/* ================= غلطاتي ================= */
+async function viewMistakes() {
+  $('#subtitle').textContent = 'غلطاتي';
+  const exams = await idbAll('exams');
+  const books = await idbAll('books');
+  const doneKeys = new Set(JSON.parse(localStorage.getItem('mz_mist_done') || '[]'));
+  const seen = new Set();
+  const items = [];
+  exams.forEach(ex => {
+    const ans = ex.answers || {};
+    (ex.questions || []).forEach((q, i) => {
+      const a = ans[i];
+      if (a == null || a === q.answer) return;
+      const key = String(q.q).slice(0, 50);
+      if (seen.has(key) || doneKeys.has(key)) return;
+      seen.add(key);
+      items.push({ q, key });
+    });
+  });
+  const book = books.find(b => b.id === BUILTIN_ID) || books[0];
+  app.innerHTML = `
+  <div class="card">
+    <div class="row between"><h2 class="grow">غلطاتي</h2><span class="pill">${nf(items.length)}</span></div>
+    <p class="muted small">كل الأسئلة اللي غلطت فيها في أي امتحان، بشرحها ورقم صفحتها. راجعها قبل أي امتحان جديد.</p>
+    <div class="btns">
+      <button class="btn" id="quizMistakes" ${items.length ? '' : 'disabled'}>امتحنّي في غلطاتي</button>
+      <button class="btn ghost" id="clearMistakes" ${items.length ? '' : 'disabled'}>شيلهم بعد المراجعة</button>
+    </div>
+  </div>
+  ${items.length ? items.map(x => `
+    <div class="card">
+      <div class="small"><b>${esc(x.q.q)}</b></div>
+      <div class="ansline ok">الصح: العبارة ${x.q.answer === 0 ? 'صح' : 'غلط'} ✅</div>
+      ${x.q.why ? `<div class="tiny muted" style="margin-top:6px">${esc(x.q.why)}</div>` : ''}
+      <div class="qlinks">
+        ${/^\d+$/.test(String(x.q.pages || '')) ? `<button class="qlink" data-open-page="${esc(x.q.pages)}">افتح صفحة ${esc(x.q.pages)}</button>` : ''}
+        <button class="qlink plain" data-hide="${esc(x.key)}">شيلها من القائمة</button>
+      </div>
+    </div>`).join('') : `<div class="note">مفيش غلطات لسه. اعمل امتحان الأول.</div>`}`;
+  $$('[data-open-page]').forEach(b => b.onclick = () => openPage(book ? book.id : BUILTIN_ID, b.dataset.openPage));
+  $$('[data-hide]').forEach(b => b.onclick = () => {
+    const arr = JSON.parse(localStorage.getItem('mz_mist_done') || '[]');
+    arr.push(b.dataset.hide);
+    localStorage.setItem('mz_mist_done', JSON.stringify(arr.slice(-500)));
+    viewMistakes();
+  });
+  const qm = $('#quizMistakes');
+  if (qm) qm.onclick = () => makeFromQuestions(items, book ? book.id : BUILTIN_ID, 'امتحان غلطاتي');
+  const cm = $('#clearMistakes');
+  if (cm) cm.onclick = () => {
+    if (!confirm('تشيل كل الغلطات من القائمة؟')) return;
+    const arr = JSON.parse(localStorage.getItem('mz_mist_done') || '[]');
+    items.forEach(x => arr.push(x.key));
+    localStorage.setItem('mz_mist_done', JSON.stringify(arr.slice(-800)));
+    viewMistakes();
+  };
+}
+
 /* ================= الإعدادات ================= */
 function viewSettings() {
   $('#subtitle').textContent = 'الإعدادات';
@@ -1239,6 +1369,13 @@ function viewSettings() {
       <button class="btn ghost" id="testKey">اختبر المفتاح</button>
     </div>
     <div id="keyMsg" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>نقل تقدمك</h2>
+    <p class="muted small">صدّر نتايج امتحاناتك والبرامج اللي عملتها في ملف تحتفظ بيه، واستورده على تليفون تاني.</p>
+    <div class="btns"><button class="btn soft" id="expBtn">صدّر التقدم</button><button class="btn ghost" id="impBtn">استورد ملف</button></div>
+    <input type="file" id="impFile" accept="application/json,.json" class="sr">
+    <div id="expMsg" style="margin-top:10px"></div>
   </div>
   <div class="card">
     <h2>تثبيت التطبيق</h2>
@@ -1272,6 +1409,55 @@ function viewSettings() {
       const t = await gen('اكتب كلمة واحدة: تمام', { maxTokens: 20, temp: 0 });
       const m = $('#keyMsg'); if (m) m.innerHTML = `<div class="note">المفتاح شغال. الموديل: <bdi dir="ltr">${esc(pickModel())}</bdi></div>`;
     } catch (e) { const m = $('#keyMsg'); if (m) m.innerHTML = errBox(e); }
+  };
+  $('#expBtn').onclick = async () => {
+    try {
+      const exs = await idbAll('exams');
+      const data = {
+        app: 'mzakra', v: 1, at: Date.now(),
+        exams: exs.map(e => ({ id: e.id, title: e.title, bookId: e.bookId, score: e.score, answers: e.answers, seconds: e.seconds, createdAt: e.createdAt, cur: e.cur })),
+        custom: JSON.parse(localStorage.getItem('mz_custom') || '[]'),
+        flags: JSON.parse(localStorage.getItem('mz_flags') || '[]')
+      };
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mzakra-progress.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      $('#expMsg').innerHTML = `<div class="note">اتصدّر، هتلاقي الملف في التنزيلات.</div>`;
+    } catch (e) { $('#expMsg').innerHTML = errBox(e); }
+  };
+  $('#impBtn').onclick = () => $('#impFile').click();
+  $('#impFile').onchange = async () => {
+    const f = $('#impFile').files[0];
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || d.app !== 'mzakra') throw new Error('الملف ده مش ملف تقدم التطبيق');
+      let merged = 0;
+      for (const e of (d.exams || [])) {
+        const cur = await idbGet('exams', e.id);
+        if (!cur || !cur.questions) continue;
+        cur.answers = Object.assign({}, cur.answers || {}, e.answers || {});
+        cur.score = Object.keys(cur.answers).filter(k => cur.questions[+k] && cur.questions[+k].answer === cur.answers[k]).length;
+        if (e.cur != null && e.cur <= cur.questions.length) cur.cur = e.cur;
+        if (e.seconds) cur.seconds = e.seconds;
+        await idbPut('exams', cur);
+        merged++;
+      }
+      if (Array.isArray(d.custom) && d.custom.length) {
+        const mine = JSON.parse(localStorage.getItem('mz_custom') || '[]');
+        const ids = new Set(mine.map(x => x.id));
+        d.custom.forEach(c => { if (c && c.id && !ids.has(c.id)) mine.unshift(c); });
+        localStorage.setItem('mz_custom', JSON.stringify(mine.slice(0, 20)));
+      }
+      if (Array.isArray(d.flags)) {
+        const mine = JSON.parse(localStorage.getItem('mz_flags') || '[]');
+        localStorage.setItem('mz_flags', JSON.stringify(mine.concat(d.flags).slice(0, 200)));
+      }
+      $('#expMsg').innerHTML = `<div class="note">اتستورد: اتحدّثت ${nf(merged)} امتحان عندك.</div>`;
+    } catch (e) { $('#expMsg').innerHTML = errBox(e); }
   };
   $('#saveLimits').onclick = () => {
     S.maxPages = Math.max(20, parseInt($('#maxPages').value) || 220);
