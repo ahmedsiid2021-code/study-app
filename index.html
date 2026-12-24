@@ -618,7 +618,7 @@ async function viewHome() {
     if (rc && books.some(b => b.id === BUILTIN_ID)) {
       rc.style.display = '';
       $('#startBuiltin').onclick = () => go('#/exam/' + BUILTIN_EXAM_ID);
-      $('#readBuiltin').onclick = () => go('#/read/' + BUILTIN_ID);
+      const rb = $('#readBuiltin'); if (rb) rb.onclick = () => go('#/read/' + BUILTIN_ID);
       $('#quick20').onclick = () => makeQuick(BUILTIN_ID, 20);
       $('#goMistakes').onclick = () => go('#/mistakes');
       const bex = await idbGet('exams', BUILTIN_EXAM_ID);
