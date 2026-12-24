@@ -75,6 +75,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
 .clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand)}
 .score{font-size:46px;font-weight:800;line-height:1.05;color:var(--brand);margin:4px 0 10px}
 .resrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.rep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 12px}
 .ansline{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px}
 .ansline.ok{background:#d9f2e1;color:#14532d;font-weight:700}
 .ansline.bad{background:#fbdcd9;color:#7f1d1d}
@@ -698,6 +699,30 @@ const fmtClock = s => {
   return m + ':' + String(r).padStart(2, '0');
 };
 
+/* ===== أبواب الكتاب للتقرير ===== */
+const CHAPTERS = [
+  { from: 1, to: 24, name: 'الجزء الأول: المالية العامة ودور الدولة' },
+  { from: 25, to: 54, name: 'الجزء التاني: النفقات العامة' },
+  { from: 55, to: 99, name: 'الجزء التالت: الإيرادات العامة والضرائب' },
+  { from: 100, to: 139, name: 'الجزء الرابع: الموازنة العامة' },
+  { from: 140, to: 148, name: 'الجزء الخامس: الدين العام' },
+  { from: 149, to: 176, name: 'الجزء السادس: السياسة المالية والإصلاح' },
+  { from: 177, to: 200, name: 'الجزء السابع: المراجعة والأسئلة المتوقعة' }
+];
+function pageNum(q) {
+  const m = String(q.pages || '').match(/\d+/);
+  return m ? parseInt(m[0], 10) : null;
+}
+function chapterOf(q, isBuiltin) {
+  const p = pageNum(q);
+  if (isBuiltin && p) {
+    const c = CHAPTERS.find(c => p >= c.from && p <= c.to);
+    if (c) return { key: c.name, name: c.name, pageLabel: 'صفحات ' + c.from + '–' + c.to };
+  }
+  if (q.pages) return { key: 'p' + q.pages, name: 'صفحات ' + q.pages, pageLabel: 'ص ' + q.pages };
+  return { key: 'none', name: 'من غير صفحات', pageLabel: '' };
+}
+
 async function viewExam() {
   const ex = await idbGet('exams', route.id);
   if (!ex) { go('#/home'); return; }
@@ -776,11 +801,65 @@ async function viewExam() {
     const wrong = answeredCount - right;
     const skipped = total - answeredCount;
     const pct = total ? Math.round((right / total) * 100) : 0;
+    const isBuiltin = !!ex.builtin || ex.bookId === BUILTIN_ID;
     const wrongList = qs.map((q, i) => ({ q, i })).filter(x => answered[x.i] != null && answered[x.i] !== x.q.answer);
+    const rightTxt = q => (q.answer === 0 ? 'صح' : 'غلط');
+    const ansTxt = i => (answered[i] == null ? 'متجاوبتش' : (answered[i] === 0 ? 'صح' : 'غلط'));
+
+    const cmap = new Map();
+    qs.forEach((q, i) => {
+      const c = chapterOf(q, isBuiltin);
+      if (!cmap.has(c.key)) cmap.set(c.key, { name: c.name, pageLabel: c.pageLabel, total: 0, right: 0, wrong: 0, skipped: 0, wrongs: [] });
+      const st = cmap.get(c.key);
+      st.total++;
+      const a = answered[i];
+      if (a == null) st.skipped++;
+      else if (a === q.answer) st.right++;
+      else { st.wrong++; st.wrongs.push({ q, i }); }
+    });
+    const chapters = [...cmap.values()].sort((a, b) => (b.wrong - a.wrong) || (a.right - b.right) || (b.total - a.total));
+    const weak = [];
+    for (const c of chapters) for (const w of c.wrongs) if (weak.length < 5) weak.push(w);
+    const assess = pct >= 85 ? 'مستوى ممتاز — راجع الأخطاء البسيطة وهتبقى جاهز.'
+      : pct >= 70 ? 'كويس، بس فيه نقط محتاجة مراجعة قبل الامتحان.'
+      : pct >= 50 ? 'متوسط — راجع الأبواب اللي تحت الأول وبعدها جرب تاني.'
+      : 'محتاج مراجعة من الأول، ابدأ بأضع باب من اللي تحت.';
+
+    const reportText = () => {
+      const L = [];
+      L.push('تقرير امتحان: ' + ex.title);
+      L.push('النتيجة: ' + pct + '% — صح ' + right + ' / غلط ' + wrong + (skipped ? ' / متجاوبتش ' + skipped : '') + ' من ' + total + ' سؤال — الوقت ' + fmtClock(elapsed));
+      L.push(assess);
+      L.push('');
+      L.push('حسب الباب (من الأضعف للأقوى):');
+      chapters.forEach((c, k) => {
+        L.push((k + 1) + ') ' + c.name + (c.pageLabel ? ' (' + c.pageLabel + ')' : '') + ' — صح ' + c.right + ' / غلط ' + c.wrong + (c.skipped ? ' / متجاوبتش ' + c.skipped : '') + ' من ' + c.total);
+      });
+      if (weak.length) {
+        L.push('');
+        L.push('راجع دول الأول:');
+        weak.forEach((x, k) => {
+          L.push((k + 1) + ') ' + x.q.q);
+          L.push('   الصح: العبارة ' + rightTxt(x.q) + (x.q.pages ? ' — صفحة ' + x.q.pages : ''));
+          if (x.q.why) L.push('   ' + x.q.why);
+        });
+      }
+      if (wrongList.length) {
+        L.push('');
+        L.push('كل الأخطاء (' + wrongList.length + '):');
+        wrongList.forEach((x, k) => {
+          L.push((k + 1) + ') ' + x.q.q);
+          L.push('   إجابتك: ' + ansTxt(x.i) + ' — الصح: ' + rightTxt(x.q) + (x.q.pages ? ' — صفحة ' + x.q.pages : ''));
+          if (x.q.why) L.push('   ' + x.q.why);
+        });
+      }
+      return L.join('\n');
+    };
+
     save();
     app.innerHTML = `
     <div class="card center">
-      <div class="tiny muted">النتيجة</div>
+      <div class="tiny muted">تقرير الامتحان</div>
       <div class="score">${pct}%</div>
       <div class="resrow">
         <span class="pill ok">صح ${nf(right)}</span>
@@ -788,16 +867,52 @@ async function viewExam() {
         ${skipped > 0 ? `<span class="pill">متجاوبتش ${nf(skipped)}</span>` : ''}
         <span class="pill">⏱ ${fmtClock(elapsed)}</span>
       </div>
-      <p class="muted small" style="margin-top:10px">من ${nf(total)} سؤال · ${pct >= 80 ? 'مستوى ممتاز' : pct >= 50 ? 'كويس، محتاج مراجعة' : 'راجع الأجزاء اللي غلطت فيها'}</p>
-      <div class="btns"><button class="btn" id="again">امتحان جديد</button><button class="btn ghost" id="back2">صفحة الكتاب</button></div>
+      <p class="muted small" style="margin-top:10px">من ${nf(total)} سؤال · ${assess}</p>
+      <div class="btns">
+        <button class="btn" id="copyRep">انسخ التقرير</button>
+        <button class="btn ghost" id="again">امتحان جديد</button>
+        <button class="btn ghost" id="back2">صفحة الكتاب</button>
+      </div>
+      <div id="copyBox" style="display:none;margin-top:10px">
+        <textarea id="repText" readonly rows="8" style="width:100%;font-family:inherit;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
+        <div class="tiny muted">التقرير ظاهر هنا، انسخه وابعته.</div>
+      </div>
     </div>
-    ${wrongList.length ? `<h3 style="margin:16px 0 8px">الأخطاء (${nf(wrongList.length)})</h3>` + wrongList.map(x => `
+    <h3 style="margin:16px 0 8px">حسب الباب (من الأضعف للأقوى)</h3>
+    ${chapters.map(c => `<div class="card flat rep">
+      <div class="grow"><div class="small"><b>${esc(c.name)}</b></div>
+      <div class="tiny muted">${c.pageLabel ? esc(c.pageLabel) + ' · ' : ''}${nf(c.total)} سؤال</div></div>
+      <span class="pill ok">صح ${nf(c.right)}</span>
+      <span class="pill bad">غلط ${nf(c.wrong)}</span>
+      ${c.skipped ? `<span class="pill">متجاوبتش ${nf(c.skipped)}</span>` : ''}
+    </div>`).join('')}
+    ${weak.length ? `<h3 style="margin:16px 0 8px">راجع دول الأول</h3>` + weak.map((x, k) => `
+      <div class="card">
+        <div class="small"><b>${nf(k + 1)}. ${esc(x.q.q)}</b></div>
+        <div class="tiny muted" style="margin-top:4px">الصح: العبارة ${rightTxt(x.q)}${x.q.pages ? ' · صفحة ' + esc(x.q.pages) : ''}</div>
+        ${x.q.why ? `<div class="small" style="margin-top:6px">${esc(x.q.why)}</div>` : ''}
+      </div>`).join('') : ''}
+    <h3 style="margin:16px 0 8px">كل الأخطاء (${nf(wrongList.length)})</h3>
+    ${wrongList.length ? wrongList.map(x => `
       <div class="card">
         <div class="small"><b>${esc(x.q.q)}</b></div>
-        <div class="ansline bad">إجابتك: ${esc(x.q.options[answered[x.i]] ?? '')} ❌</div>
-        <div class="ansline ok">الصح: ${esc(x.q.options[x.q.answer])} ✅</div>
+        <div class="ansline bad">إجابتك: ${ansTxt(x.i)} ❌</div>
+        <div class="ansline ok">الصح: ${rightTxt(x.q)} ✅</div>
         ${x.q.why ? `<div class="tiny muted" style="margin-top:4px">${esc(x.q.why)}</div>` : ''}
+        ${x.q.pages ? `<div class="tiny muted" style="margin-top:4px">صفحة ${esc(x.q.pages)}</div>` : ''}
       </div>`).join('') : `<div class="note">مفيش أخطاء، كله صح.</div>`}`;
+
+    $('#copyRep').onclick = async () => {
+      const txt = reportText();
+      let ok = false;
+      try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { ok = false; }
+      if (!ok) {
+        const box = $('#copyBox'); box.style.display = '';
+        const ta = $('#repText'); ta.value = txt;
+        try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e) {}
+      }
+      toast(ok ? 'التقرير اتنسخ، ابعته' : 'التقرير ظاهر تحت، انسخه من هناك');
+    };
     $('#again').onclick = async () => {
       if (ex.builtin) { ex.answers = {}; ex.score = null; await idbPut('exams', ex); go('#/exam/' + ex.id); return; }
       await idbDel('exams', ex.id); go('#/book/' + ex.bookId);
