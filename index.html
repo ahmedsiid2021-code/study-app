@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مذاكرة — كتابك يبقى امتحان</title>
+<title>نقطة - NUQTA | كل معلومة نقطة في طريق تطورك</title>
 <meta name="theme-color" content="#5485F5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="i192.png" type="image/png">
 <link rel="apple-touch-icon" href="i192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="مذاكرة">
+<meta name="apple-mobile-web-app-title" content="نقطة">
 <style>
 :root{
   --bg:#F8FAFC; --card:#FFFFFF; --ink:#202D46; --muted:#54657F; --line:#DFE6F0;
@@ -173,12 +173,43 @@ nav.tabs a.on{color:var(--brand-text);background:var(--brand-soft);font-weight:7
 }
 .toast.on{opacity:1;transform:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ===== الشكل الجديد ===== */
+.card{border-radius:20px;padding:16px;margin-bottom:14px}
+.card.flat{border-radius:16px}
+h2{font-size:20px}
+h3{font-size:15px;color:var(--muted);font-weight:700;margin:18px 0 10px}
+.greet{margin:2px 0 12px}
+.bigtitle{font-size:24px;font-weight:800;line-height:1.3;margin:2px 0 0}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:15px;outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;font-family:inherit}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.hero{padding:18px}
+.hero .meta{font-size:12px;color:var(--muted);margin:6px 0 12px}
+.prog{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.prog .bar{flex:1;height:7px;background:var(--brand-soft);border-radius:99px;overflow:hidden}
+.prog .bar > i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;text-align:start;font-family:inherit;color:var(--ink)}
+.tcard .ic{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;font-size:20px}
+.tcard .t{font-weight:700;font-size:14px}
+.tcard .d{font-size:11px;color:var(--muted);line-height:1.5}
+.btn{border-radius:14px;padding:14px 16px}
+.btn.big{border-radius:16px;padding:18px;font-size:18px}
+.item{border-radius:16px}
+.opt{border-radius:14px}
+.drop{border-radius:18px}
+.score{font-size:52px}
+nav.tabs a{border-radius:14px}
+nav.tabs a.on{background:var(--brand);color:#fff}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="logo">م</div>
-  <div class="grow"><h1>مذاكرة</h1><p class="sub" id="subtitle">كتابك يبقى امتحان</p></div>
+  <div class="grow"><h1>نقطة - NUQTA</h1><p class="sub" id="subtitle">كل معلومة نقطة في طريق تطورك</p></div>
   <button class="back" id="btnBack" style="display:none">رجوع</button>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -467,21 +498,32 @@ function wireInstall() {
 
 /* ================= كتابي ================= */
 async function viewHome() {
-  $('#subtitle').textContent = 'كتابك يبقى امتحان';
+  $('#subtitle').textContent = 'كل معلومة نقطة في طريق تطورك';
   app.innerHTML = `
+  <div class="greet">
+    <div class="tiny muted">أهلاً بيك 👋</div>
+    <h2 class="bigtitle">جاهز تذاكر النهاردة؟</h2>
+  </div>
+  <div class="search"><span>🔍</span><input id="qSearch" placeholder="دوّر على كتاب" autocomplete="off"></div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="all">الكل</button>
+    <button class="chip" data-f="exam">الامتحان</button>
+    <button class="chip" data-f="book">الكتب</button>
+    <button class="chip" data-f="tools">أدوات</button>
+  </div>
   <button class="btn soft" id="installBtn" style="display:none;margin-bottom:12px">ثبّت التطبيق على شاشتك</button>
   <div class="card hero" id="readyCard" style="display:none">
-    <div class="tiny muted">امتحان جاهز · صح/خطأ · ٢٠٠ سؤال</div>
-    <h2 style="margin:4px 0 6px">مبادئ المالية العامة</h2>
-    <p class="muted small" style="margin:0 0 12px">٢٠٠ عبارة من كتاب ٢٠٠ صفحة، وتقرير بعد كل امتحان بأضعف الأبواب وكل غلطة بشرحها.</p>
+    <div class="tiny muted">امتحان جاهز · صح/خطأ</div>
+    <h2 style="margin:4px 0 4px">مبادئ المالية العامة</h2>
+    <div class="meta">٢٠٠ سؤال · كتاب ٢٠٠ صفحة · تقرير بعد كل امتحان</div>
+    <div class="prog"><div class="bar"><i id="heroBar" style="width:0%"></i></div><span class="tiny muted" id="heroProg">لسه مبدئتش</span></div>
     <button class="btn big" id="startBuiltin">ابدأ الامتحان</button>
-    <div class="qlinks">
-      <button class="qlink" id="quick20">امتحان سريع ٢٠ سؤال</button>
-      <button class="qlink" id="readBuiltin">اقرا الكتاب</button>
-      <button class="qlink" id="goMistakes">راجع غلطاتي</button>
-    </div>
   </div>
-  <div class="card">
+  <div class="grid2" id="toolCards">
+    <button class="tcard" id="quick20"><span class="ic">⚡</span><span class="t">امتحان سريع</span><span class="d">٢٠ سؤال موزعين على الأبواب</span></button>
+    <button class="tcard" id="goMistakes"><span class="ic">🎯</span><span class="t">راجع غلطاتي</span><span class="d">كل اللي وقعت فيه</span></button>
+  </div>
+  <div class="card" id="uploadCard">
     <h2>ارفع كتابك</h2>
     <p class="muted small">PDF أو TXT. التطبيق يقرا الكتاب على تليفونك، بعدين جيمناي يطلعلك منه امتحان وأصعب النقاط اللي بتوقف الطلبة.</p>
     <div class="drop" id="drop">
@@ -496,11 +538,29 @@ async function viewHome() {
     </div>
     <div class="tiny muted" style="margin-top:8px">توليد امتحان من كتابك انت محتاج مفتاح جيمناي (اختياري) — <a href="#/settings">من الإعدادات</a>.</div>
   </div>
-  <h3 style="margin:16px 0 8px">كتبي</h3>
+  <h3 id="booksHead">كتبي</h3>
   <div class="list" id="bookList"><div class="muted small">بجيب كتبك...</div></div>
   <div class="note">كل حاجة بتتحفظ على تليفونك بس. مفيش سيرفر ومفيش حساب، ومفتاحك مش بيطلع من الجهاز.</div>`;
 
   wireInstall();
+  const qs2 = $('#qSearch');
+  if (qs2) qs2.oninput = () => {
+    const v = qs2.value.trim().toLowerCase();
+    $$('#bookList [data-open]').forEach(x => {
+      const t = (x.innerText || '').toLowerCase();
+      x.parentElement.style.display = (!v || t.indexOf(v) >= 0) ? '' : 'none';
+    });
+  };
+  $$('#chips .chip').forEach(c => c.onclick = () => {
+    $$('#chips .chip').forEach(x => x.classList.toggle('on', x === c));
+    const f = c.dataset.f;
+    const show = (el, on) => { if (el) el.style.display = on ? '' : 'none'; };
+    show($('#readyCard'), f === 'all' || f === 'exam');
+    show($('#toolCards'), f === 'all' || f === 'tools');
+    show($('#uploadCard'), f === 'all' || f === 'book');
+    show($('#booksHead'), f === 'all' || f === 'book');
+    show($('#bookList'), f === 'all' || f === 'book');
+  });
   const inp = $('#fileInput');
   $('#pickBtn').onclick = () => inp.click();
   inp.onchange = () => inp.files[0] && handleFile(inp.files[0]);
@@ -518,6 +578,14 @@ async function viewHome() {
       $('#readBuiltin').onclick = () => go('#/read/' + BUILTIN_ID);
       $('#quick20').onclick = () => makeQuick(BUILTIN_ID, 20);
       $('#goMistakes').onclick = () => go('#/mistakes');
+      const bex = await idbGet('exams', BUILTIN_EXAM_ID);
+      if (bex) {
+        const dn = Object.keys(bex.answers || {}).length;
+        const pc = Math.round((dn / (bex.questions.length || 200)) * 100);
+        const hb = $('#heroBar'), hp = $('#heroProg');
+        if (hb) hb.style.width = pc + '%';
+        if (hp) hp.textContent = dn ? ('اتجاوبت ' + nf(dn) + ' من ' + nf(bex.questions.length) + ' · ' + pc + '%') : 'لسه مبدئتش';
+      }
     }
     const el = $('#bookList');
     if (!books.length) { el.innerHTML = `<div class="card flat muted small">لسه مفيش كتب. ابدأ برفع كتاب فوق.</div>`; return; }
