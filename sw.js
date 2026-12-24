@@ -1,4 +1,4 @@
-const CACHE = 'mz-v16';
+const CACHE = 'mz-v17';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './book.json', './exam.json'];
 const ALIAS = { 'book-200.json': 'book.json', 'exam-200.json': 'exam.json' };
 self.addEventListener('install', e => {
