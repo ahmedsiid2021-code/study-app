@@ -6,7 +6,11 @@
 <title>مذاكرة — كتابك يبقى امتحان</title>
 <meta name="theme-color" content="#0e6b57">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="i192.png" type="image/png">
+<link rel="apple-touch-icon" href="i192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مذاكرة">
 <style>
 :root{
   --bg:#f6f4ef; --card:#ffffff; --ink:#17201d; --muted:#5f6b66; --line:#e2ded4;
@@ -433,10 +437,34 @@ function render() {
   (map[route.name] || viewHome)();
 }
 
+/* ================= تثبيت التطبيق ================= */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installEvt = e;
+  const b = document.getElementById('installBtn'); if (b) b.style.display = '';
+});
+window.addEventListener('appinstalled', () => {
+  installEvt = null;
+  const b = document.getElementById('installBtn'); if (b) b.style.display = 'none';
+  toast('اتثبت، هتلاقيه بأيقونة على شاشتك');
+});
+function wireInstall() {
+  const b = document.getElementById('installBtn');
+  if (!b) return;
+  if (installEvt) b.style.display = '';
+  b.onclick = async () => {
+    if (!installEvt) { toast('من قائمة المتصفح: تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية'); return; }
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) {}
+    installEvt = null; b.style.display = 'none';
+  };
+}
+
 /* ================= كتابي ================= */
 async function viewHome() {
   $('#subtitle').textContent = 'كتابك يبقى امتحان';
   app.innerHTML = `
+  <button class="btn soft" id="installBtn" style="display:none;margin-bottom:12px">ثبّت التطبيق على شاشتك</button>
   <div class="card" id="readyCard" style="display:none">
     <div class="row between"><h2 class="grow">الامتحان الجاهز</h2><span class="pill">٢٠٠ سؤال</span></div>
     <p class="muted small">مبادئ المالية العامة — ٢٠٠ عبارة صح/خطأ من كتاب ٢٠٠ صفحة. بعد الامتحان بيطلعلك تقرير بدرجتك وأضعف الأبواب عندك وكل غلطة بشرحها.</p>
@@ -461,6 +489,7 @@ async function viewHome() {
   <div class="list" id="bookList"><div class="muted small">بجيب كتبك...</div></div>
   <div class="note">كل حاجة بتتحفظ على تليفونك بس. مفيش سيرفر ومفيش حساب، ومفتاحك مش بيطلع من الجهاز.</div>`;
 
+  wireInstall();
   const inp = $('#fileInput');
   $('#pickBtn').onclick = () => inp.click();
   inp.onchange = () => inp.files[0] && handleFile(inp.files[0]);
@@ -1210,6 +1239,10 @@ function viewSettings() {
       <button class="btn ghost" id="testKey">اختبر المفتاح</button>
     </div>
     <div id="keyMsg" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>تثبيت التطبيق</h2>
+    <p class="muted small">من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، وهتلاقي أيقونة على شاشتك زي أي تطبيق. بعد التثبيت بيفتح ويشتغل من غير نت.</p>
   </div>
   <div class="card">
     <h2>حدود قراءة الكتب</h2>
