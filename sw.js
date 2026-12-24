@@ -1,4 +1,4 @@
-const CACHE = 'mz-v11';
+const CACHE = 'mz-v12';
 const ALIAS = { 'book-200.json': 'book.json', 'exam-200.json': 'exam.json' };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
