@@ -118,6 +118,11 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
 .opt.right .txt{font-weight:700}
 .opt.wrong .txt{text-decoration:line-through;text-decoration-thickness:1.5px}
 .opt.pick{border-color:var(--brand)}
+#opts.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+#opts.tf .opt{justify-content:center;text-align:center;font-size:19px;font-weight:700;padding:20px 8px;margin-bottom:0}
+#opts.tf .opt .k{display:none}
+#opts.tf .opt .txt{flex:none}
+#opts.tf .opt .tag{position:absolute;top:-10px;inset-inline-start:10px}
 .opt:disabled{opacity:1;cursor:default}
 @media (prefers-color-scheme:dark){
   .opt.right{background:#0f2f1d;border-color:#4ade80;box-shadow:inset 5px 0 0 #4ade80}
@@ -597,12 +602,12 @@ async function viewRead() {
 }
 
 /* ================= الامتحان ================= */
+const TF_OPTS = ['صح', 'خطأ'];
 const QSCHEMA = {
   type: 'ARRAY', items: {
     type: 'OBJECT', properties: {
-      q: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } },
-      answer: { type: 'INTEGER' }, why: { type: 'STRING' }
-    }, required: ['q', 'options', 'answer', 'why']
+      q: { type: 'STRING' }, a: { type: 'BOOLEAN' }, why: { type: 'STRING' }
+    }, required: ['q', 'a', 'why']
   }
 };
 const QPROMPT = (title, from, to, k) => `انت مدرس خبير في المادة دي وبتحضّر أسئلة لطلبة.
@@ -611,9 +616,11 @@ const QPROMPT = (title, from, to, k) => `انت مدرس خبير في الما�
 """
 {CHUNK}
 """
-اكتب ${k} أسئلة اختيار من متعدد بالعربي الواضح (عربي فصيح بسيط، مش فصحى متقعرة).
-الشروط: كل سؤال ليه 4 اختيارات وإجابة صحيحة واحدة بس، والأسئلة تقيس الفهم والتطبيق مش الحفظ الحرفي،
-وكل سؤال يكون جوابه موجود فعلًا في النص اللي فوق. الشرح (why) جملة أو جملتين يقول ليه الإجابة صح.
+اكتب ${k} عبارات «صح أو خطأ» بالعربي الواضح (عربي فصيح بسيط، مش فصحى متقعرة).
+الشروط: كل عبارة جملة واحدة كاملة وواضحة، وحوالي نص العبارات تكون صح ونصها غلط،
+والعبارة الغلط تكون محددة (اسم أو رقم أو سبب واضح غلط) مش عبارة عامة مبهمة،
+وكل عبارة يكون حكمها واضح من النص اللي فوق. الحقل a بياخد true لو العبارة صح وfalse لو غلط،
+والشرح (why) جملة أو جملتين يقول ليه العبارة صح أو ليه غلط.
 لو النص مش كفاية لـ${k} أسئلة اكتب اللي تقدر عليه. رجّع JSON بس.`;
 
 function setWork(html) { const w = $('#work'); if (w) w.innerHTML = html; }
@@ -641,10 +648,8 @@ async function makeExam(b, count) {
       const txt = await gen(QPROMPT(b.title, from, to, per).replace('{CHUNK}', c.text), { schema: QSCHEMA, temp: 0.75, maxTokens: 2600 });
       const arr = parseJSON(txt);
       (Array.isArray(arr) ? arr : []).forEach(q => {
-        if (!q || !q.q || !Array.isArray(q.options) || q.options.length < 2) return;
-        const ans = Number(q.answer);
-        if (!(ans >= 0 && ans < q.options.length)) return;
-        qs.push({ q: String(q.q), options: q.options.slice(0, 4).map(String), answer: ans, why: String(q.why || ''), pages: from + '-' + to });
+        if (!q || !q.q || typeof q.a !== 'boolean') return;
+        qs.push({ q: String(q.q), options: TF_OPTS.slice(), answer: q.a ? 0 : 1, why: String(q.why || ''), pages: from + '-' + to });
       });
     } catch (e) { failed.push(i + 1); }
   }
@@ -730,12 +735,11 @@ async function viewExam() {
       </div>
       <div class="bar"><i style="width:${Math.round((idx / qs.length) * 100)}%"></i></div>
       <div class="qtext">${esc(q.q)}</div>
-      <div id="opts">${q.options.map((o, i) => {
+      <div id="opts" class="${q.options.length === 2 ? 'tf' : ''}">${q.options.map((o, i) => {
         const isRight = picked != null && i === q.answer;
         const isWrongPick = picked != null && picked === i && i !== q.answer;
         return `<button class="opt ${isRight ? 'right' : ''} ${isWrongPick ? 'wrong' : ''}"
           data-i="${i}" ${picked != null ? 'disabled' : ''}>
-          <span class="k">${'أبجد'[i] || i + 1}</span>
           <span class="txt">${esc(o)}</span>
           ${isRight ? '<span class="tag ok">الإجابة الصح</span>' : ''}
           ${isWrongPick ? '<span class="tag bad">إجابتك</span>' : ''}
@@ -752,7 +756,7 @@ async function viewExam() {
       const ok = picked === q.answer;
       $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">
         <b>${ok ? '✅ إجابتك صح' : '❌ إجابتك غلط'}</b><br>
-        الإجابة الصح: <b>${esc(q.options[q.answer])}</b>
+        الإجابة الصح: العبارة <b>${q.answer === 0 ? 'صح' : 'غلط'}</b>
         ${q.why ? '<br>' + esc(q.why) : ''}</div>`;
     }
     $$('#opts .opt').forEach(b => b.onclick = () => {
@@ -1019,10 +1023,11 @@ async function viewCustom() {
     if (!S.key) { $('#cwork').innerHTML = `<div class="note bad">محتاج مفتاح جيمناي. <a href="#/settings">حطه من الإعدادات</a>.</div>`; return; }
     $('#cwork').innerHTML = `<div class="muted small">بجهز الأسئلة...</div>`;
     try {
-      const txt = await gen(`اكتب 8 أسئلة اختيار من متعدد بالعربي عن موضوع «${topic}» لمستوى مبتدئ.
-كل سؤال 4 اختيارات وإجابة صحيحة واحدة وشرح قصير. رجّع JSON بس.`, { schema: QSCHEMA, temp: 0.7, maxTokens: 2600 });
+      const txt = await gen(`اكتب 8 عبارات «صح أو خطأ» بالعربي عن موضوع «${topic}» لمستوى مبتدئ.
+كل عبارة جملة واحدة واضحة، ونصها صح ونصها غلط، والعبارة الغلط تكون محددة مش عامة. الحقل a بياخد true لو العبارة صح وfalse لو غلط، ومعاها شرح قصير. رجّع JSON بس.`, { schema: QSCHEMA, temp: 0.7, maxTokens: 2600 });
       const arr = parseJSON(txt);
-      const qs = (Array.isArray(arr) ? arr : []).filter(q => q && q.q && Array.isArray(q.options) && q.answer >= 0 && q.answer < q.options.length);
+      const qs = (Array.isArray(arr) ? arr : []).filter(q => q && q.q && typeof q.a === 'boolean')
+        .map(q => ({ q: String(q.q), options: TF_OPTS.slice(), answer: q.a ? 0 : 1, why: String(q.why || '') }));
       if (!qs.length) throw new Error('مفيش أسئلة رجعت');
       const prog = { id: uid(), topic, qs, createdAt: Date.now() };
       const custom = JSON.parse(localStorage.getItem('mz_custom') || '[]');
@@ -1046,7 +1051,7 @@ function runCustom(c) {
     app.innerHTML = `<div class="card">
       <div class="qhead"><span>${esc(c.topic)}</span><span>${nf(i + 1)} من ${nf(c.qs.length)}</span></div>
       <div class="qtext">${esc(q.q)}</div>
-      <div id="opts">${q.options.map((o, k) => `<button class="opt" data-o="${k}"><span class="k">${'أبجد'[k] || k + 1}</span><span class="txt">${esc(o)}</span></button>`).join('')}</div>
+      <div id="opts" class="${q.options.length === 2 ? 'tf' : ''}">${q.options.map((o, k) => `<button class="opt" data-o="${k}"><span class="txt">${esc(o)}</span></button>`).join('')}</div>
       <div id="fb"></div></div>`;
     $$('#opts .opt').forEach(b => b.onclick = () => {
       const ok = +b.dataset.o === q.answer;
@@ -1126,30 +1131,42 @@ function viewSettings() {
 
 /* ================= الكتاب الجاهز ================= */
 const BUILTIN_ID = 'maliya-200';
-const BUILTIN_EXAM_ID = 'maliya-200-exam';
+const BUILTIN_EXAM_ID = 'maliya-200-tf';
+const EXAM_VER = 'tf1';
 async function seedBuiltin() {
   try {
-    if (localStorage.getItem('mz_seed_' + BUILTIN_ID)) return;
-    const bj = await (await fetch('./book.json', { cache: 'no-cache' })).json();
+    if (!localStorage.getItem('mz_seed_' + BUILTIN_ID)) {
+      const bj = await (await fetch('./book.json', { cache: 'no-cache' })).json();
+      const pd = bj.pages || [];
+      if (pd.length) {
+        const text = pd.map(p => '[[ص' + p.n + ']]\n' + p.title + '\n' + p.text).join('\n\n');
+        if (!(await idbGet('books', BUILTIN_ID))) {
+          await idbPut('books', {
+            id: BUILTIN_ID, title: bj.title, text: text, chars: text.length,
+            pages: pd.length, totalPages: pd.length, scanned: false,
+            createdAt: Date.now(), secs: 0, builtin: true, pagesData: pd
+          });
+        }
+        localStorage.setItem('mz_seed_' + BUILTIN_ID, '1');
+      }
+    }
+    const verKey = 'mz_exam_ver_' + BUILTIN_EXAM_ID;
+    if (localStorage.getItem(verKey) === EXAM_VER) return;
     const ej = await (await fetch('./exam.json', { cache: 'no-cache' })).json();
-    const pd = bj.pages || [];
-    if (!pd.length) return;
-    const text = pd.map(p => '[[ص' + p.n + ']]\n' + p.title + '\n' + p.text).join('\n\n');
-    if (!(await idbGet('books', BUILTIN_ID))) {
-      await idbPut('books', {
-        id: BUILTIN_ID, title: bj.title, text: text, chars: text.length,
-        pages: pd.length, totalPages: pd.length, scanned: false,
-        createdAt: Date.now(), secs: 0, builtin: true, pagesData: pd
-      });
-    }
-    if (!(await idbGet('exams', BUILTIN_EXAM_ID)) && ej.questions && ej.questions.length) {
-      await idbPut('exams', {
-        id: BUILTIN_EXAM_ID, bookId: BUILTIN_ID, title: ej.title,
-        questions: ej.questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, why: q.why, pages: String(q.page || '') })),
-        createdAt: Date.now(), score: null, answers: {}, builtin: true
-      });
-    }
-    localStorage.setItem('mz_seed_' + BUILTIN_ID, '1');
+    if (!ej.questions || !ej.questions.length) return;
+    await idbPut('exams', {
+      id: BUILTIN_EXAM_ID, bookId: BUILTIN_ID, title: ej.title,
+      questions: ej.questions.map(q => ({
+        q: String(q.q),
+        options: (Array.isArray(q.options) && q.options.length === 2) ? q.options.map(String) : TF_OPTS.slice(),
+        answer: Number(q.answer) === 1 ? 1 : 0,
+        why: String(q.why || ''),
+        pages: String(q.page || '')
+      })),
+      createdAt: Date.now(), score: null, answers: {}, builtin: true
+    });
+    try { await idbDel('exams', 'maliya-200-exam'); } catch (e) {}
+    localStorage.setItem(verKey, EXAM_VER);
   } catch (e) { console.warn('seed', e); }
 }
 
