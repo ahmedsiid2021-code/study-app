@@ -139,8 +139,16 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
   .opt.wrong{background:#3a1512;border-color:#f87171;box-shadow:inset 5px 0 0 #f87171}
 }
 .fb{border-radius:12px;padding:12px;margin:6px 0 12px;font-size:14px;line-height:1.6}
-.fb.ok{background:#eaf7ee;border:1px solid #b7e2c4}
-.fb.bad{background:#fdeceb;border:1px solid #f5c2c0}
+.fb.ok{background:#eaf7ee;border:1px solid #b7e2c4;color:#14532d}
+.fb.bad{background:#fdeceb;border:1px solid #f5c2c0;color:#7f1d1d}
+@media (prefers-color-scheme:dark){
+  .fb.ok{background:#0f2f1d;border-color:#4ade80;color:#d9f2e1}
+  .fb.bad{background:#3a1512;border-color:#f87171;color:#fbdcd9}
+  .ansline.ok{background:#0f2f1d;color:#d9f2e1}
+  .ansline.bad{background:#3a1512;color:#fbdcd9}
+  .pill.ok{background:#0f2f1d;color:#d9f2e1}
+  .pill.bad{background:#3a1512;color:#fbdcd9}
+}
 .dcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
 .dcard .h{font-weight:700;margin-bottom:4px}
 .links{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
